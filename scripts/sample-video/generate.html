@@ -1,0 +1,19 @@
+<!doctype html>
+<!--
+  Generates public/samples/cutistic-sample.mp4: three short animated scenes
+  (sunrise, sea, city at night) with hard cuts, plus an original synthesized
+  soundtrack. Everything is drawn/synthesized here, so the file is free of
+  third-party rights.
+
+  Run: npx vite --port 5175, open /scripts/sample-video/generate.html in
+  Chrome, wait for "done", then save window.__sample (base64) to the file.
+  (Not named index.html, so it is not part of the site build.)
+-->
+<html lang="en">
+<head><meta charset="utf-8" /><title>Sample video generator</title></head>
+<body style="background:#111;color:#eee;font:14px sans-serif">
+<canvas id="c" width="1280" height="720" style="width:640px"></canvas>
+<p id="s">working…</p>
+<script type="module" src="./generate.js"></script>
+</body>
+</html>
