@@ -11,6 +11,7 @@ import { SettingsDialog } from './SettingsDialog';
 import { FeedbackDialog } from './FeedbackDialog';
 import { NewProjectDialog } from './NewProjectDialog';
 import { ExportDialog } from './ExportDialog';
+import { MobileNotice } from './MobileNotice';
 
 export function EditorLayout() {
   const libraryOpen = useUiStore((s) => s.libraryOpen);
@@ -36,6 +37,7 @@ export function EditorLayout() {
       {dialog === 'export' && <ExportDialog />}
       {dialog === 'feedback' && <FeedbackDialog />}
       {dialog === 'newProject' && <NewProjectDialog />}
+      <MobileNotice />
       <Toaster />
     </div>
   );
