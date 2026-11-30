@@ -87,6 +87,7 @@ export async function startExport() {
   controller = new AbortController();
   useExportStore.setState({ status: 'running', error: null, progress: { stage: 'prepare', progress: 0, frame: 0, frames: 0 }, startedAt: performance.now() });
   window.addEventListener('beforeunload', onBeforeUnload);
+  track('export_start', { resolution: settings.resolution, fps: settings.frameRate, codec: settings.videoCodec });
   try {
     const { runExport } = await import('../engine/export/exporter');
     const result = await runExport({
@@ -100,8 +101,15 @@ export async function startExport() {
     useExportStore.setState({ status: 'done', result: { ...result, url: URL.createObjectURL(result.blob) } });
     track('export_complete', { resolution: `${result.width}x${result.height}`, fps: result.frameRate, codec: result.videoCodec, seconds: Math.round(result.duration) });
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') useExportStore.setState({ status: 'cancelled' });
-    else useExportStore.setState({ status: 'error', error: err instanceof Error ? err.message : String(err) });
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      useExportStore.setState({ status: 'cancelled' });
+      track('export_cancelled', { resolution: settings.resolution });
+    } else {
+      const message = err instanceof Error ? err.message : String(err);
+      useExportStore.setState({ status: 'error', error: message });
+      // Only the error text (no file names / project content); GA limits parameters to 100 characters.
+      track('export_failed', { resolution: settings.resolution, codec: settings.videoCodec, reason: message.replace(/["'][^"']*["']/g, '…').slice(0, 100) });
+    }
   } finally {
     controller = null;
     window.removeEventListener('beforeunload', onBeforeUnload);
