@@ -79,7 +79,7 @@ export function MediaImporter({ compact, accept, hint }: { compact?: boolean; ac
     <button
       type="button"
       onClick={pick}
-      className="group flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-line-strong bg-panel-2/40 px-4 py-10 text-center transition-colors hover:border-accent hover:bg-accent/5"
+      className="group flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong bg-panel-2/40 px-4 py-5 text-center transition-colors hover:border-accent hover:bg-accent/5"
     >
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent transition-transform group-hover:scale-105">
         <Upload size={20} />

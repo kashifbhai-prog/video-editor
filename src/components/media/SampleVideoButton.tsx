@@ -15,7 +15,8 @@ import { track } from '../../services/analytics';
 const SAMPLE_URL = '/samples/cutistic-sample.mp4';
 const SAMPLE_NAME = 'Sample video.mp4';
 
-export function SampleVideoButton() {
+/** `player`: compact variant for the empty preview, next to "Import media". */
+export function SampleVideoButton({ variant = 'panel' }: { variant?: 'panel' | 'player' }) {
   const [loading, setLoading] = useState(false);
 
   const load = async () => {
@@ -42,8 +43,12 @@ export function SampleVideoButton() {
       type="button"
       onClick={() => void load()}
       disabled={loading}
-      data-testid="sample-video"
-      className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-panel-2 text-[12px] text-fg-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-70"
+      data-testid={variant === 'player' ? 'sample-video-player' : 'sample-video'}
+      className={
+        variant === 'player'
+          ? 'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] text-white/60 underline-offset-2 hover:text-white hover:underline disabled:opacity-70'
+          : 'mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-panel-2 text-[12px] text-fg-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-70'
+      }
     >
       {loading ? <Loader2 size={14} className="animate-spin" /> : <PlayCircle size={14} className="text-accent" />}
       {loading ? 'Loading sample…' : 'No video handy? Try a sample'}
