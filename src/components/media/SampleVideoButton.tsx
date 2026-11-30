@@ -50,7 +50,7 @@ export function SampleVideoButton({ variant = 'panel' }: { variant?: 'panel' | '
           : 'mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-panel-2 text-[12px] font-medium text-warning transition-colors hover:bg-hover hover:brightness-110 disabled:opacity-70'
       }
     >
-      {loading ? <Loader2 size={14} className="animate-spin" /> : <PlayCircle size={14} />}
+      {loading ? <Loader2 size={14} className="animate-spin" /> : <PlayCircle size={14} className="text-accent" />}
       {loading ? 'Loading sample…' : 'No video handy? Try a sample'}
     </button>
   );
