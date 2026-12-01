@@ -16,6 +16,7 @@ import { openFilePicker } from '../../utils/filePicker';
 import { cn } from '../../utils/cn';
 import type { PreviewQuality } from '../../types';
 import { PreviewControls } from './PreviewControls';
+import { SampleVideoButton } from '../media/SampleVideoButton';
 
 const QUALITY_FACTOR: Record<PreviewQuality, number> = { full: 1, half: 0.5, quarter: 0.25 };
 
@@ -153,6 +154,7 @@ export function PreviewPlayer() {
                 <Upload size={13} />
                 Import media
               </button>
+              <SampleVideoButton variant="player" />
             </div>
           )}
           {hasMedia && emptyTimeline && (

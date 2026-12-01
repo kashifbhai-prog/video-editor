@@ -8,6 +8,7 @@ import { cn } from '../../utils/cn';
 import { IconButton } from '../controls/IconButton';
 import { MediaDropTarget, MediaImporter } from './MediaImporter';
 import { MediaItemView } from './MediaItemView';
+import { SampleVideoButton } from './SampleVideoButton';
 
 const FILTERS: { id: MediaFilter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -148,7 +149,10 @@ export function MediaLibrary({ lockedKind, title = 'Media', accept, emptyHint }:
       {/* Items */}
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-2.5">
         {scopedCount === 0 ? (
-          <MediaImporter accept={accept} hint={emptyHint} />
+          <>
+            <MediaImporter accept={accept} hint={emptyHint} />
+            {(!lockedKind || lockedKind === 'video') && <SampleVideoButton />}
+          </>
         ) : (
           <>
             <MediaImporter compact accept={accept} />
