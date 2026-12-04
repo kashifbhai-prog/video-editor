@@ -8,6 +8,7 @@ import {
   clipEnd,
   clipsOnTrack,
   isRangeFree,
+  packTrack,
   quantizeToFrame,
   resolvePlacement,
   rippleTrim,
@@ -74,10 +75,21 @@ export function useClipDrag(pps: number) {
       const fps = doc.canvas.frameRate;
       const sourceTrack = doc.tracks.find((t) => t.id === clip.trackId)!;
       // Main-track magnet: trims keep the clip in place and move the later clips (no gaps).
-      const magnetic = mode !== 'move' && sourceTrack.isMain && useUiStore.getState().mainMagnet;
+      const magnetOn = useUiStore.getState().mainMagnet;
+      const magnetic = mode !== 'move' && sourceTrack.isMain && magnetOn;
+      // Main-track magnet while moving one clip: the main track stays packed (no gaps) and
+      // the clip is inserted between the others where it is dropped – neighbours make room.
+      const mainTrack = doc.tracks.find((t) => t.isMain);
+      const magneticMove = mode === 'move' && magnetOn && dragging.length === 1 && !!mainTrack && !mainTrack.locked;
+      const mainOthers = mainTrack ? clipsOnTrack(doc, mainTrack.id, draggingIds) : [];
+      // Where in the clip it was grabbed (seconds), to know the timeline time under the pointer.
+      const clipEl = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-clip-id]') ?? (e.currentTarget as HTMLElement);
+      const grabOffset = Math.max(0, (e.clientX - clipEl.getBoundingClientRect().left) / pps);
       const origin = { x: e.clientX, y: e.clientY };
       let moved = false;
       let rippleTiming: ReturnType<typeof trimLeftFree> | null = null;
+      /** Packed main-track layout for a magnetic move (the dragged clip's slot included). */
+      let magneticLayout: { id: string; start: number }[] | null = null;
 
       // Listen on window, not the element: when a clip is dragged onto another
       // track React re-mounts it under a different lane, and the original element
@@ -120,6 +132,21 @@ export function useClipDrag(pps: number) {
             const ht = hovered && doc.tracks.find((t) => t.id === hovered);
             if (ht && !ht.locked && trackFamily(ht.type) === trackFamily(sourceTrack.type)) trackId = ht.id;
           }
+          if (magneticMove && mainTrack && (trackId === mainTrack.id || sourceTrack.isMain)) {
+            const onMain = trackId === mainTrack.id;
+            const dur = clipDuration(clip);
+            const layout = packTrack(mainOthers, onMain ? { id: clip.id, at: clip.start + grabOffset + dx, duration: dur } : undefined);
+            for (const l of layout) {
+              const c = doc.clips[l.id];
+              previews[l.id] = { start: l.start, trackId: mainTrack.id, sourceIn: c.sourceIn, sourceOut: c.sourceOut };
+            }
+            magneticLayout = layout;
+            // The dragged clip follows the pointer; the others already show the gap it will fill.
+            previews[clip.id] = { start: onMain ? Math.max(0, clip.start + dx) : clip.start + delta, trackId, sourceIn: clip.sourceIn, sourceOut: clip.sourceOut };
+            useDragStore.setState({ previews, snapAt: onMain ? null : snapAt });
+            return;
+          }
+          magneticLayout = null;
           for (const c of dragging) {
             previews[c.id] = {
               start: c.start + delta,
@@ -175,6 +202,17 @@ export function useClipDrag(pps: number) {
         if (mode !== 'move') {
           const p = previews[clip.id];
           project.setClipTiming(clip.id, { start: p.start, sourceIn: p.sourceIn, sourceOut: p.sourceOut });
+          return;
+        }
+        if (magneticLayout && mainTrack) {
+          // Every main-track clip in its packed slot (+ the dragged clip on its new track) – one undo step.
+          const p = previews[clip.id];
+          const moves = magneticLayout.map((l) => ({ id: l.id, start: l.start, trackId: mainTrack.id }));
+          if (p.trackId !== mainTrack.id) {
+            const start = resolvePlacement(clipsOnTrack(doc, p.trackId, draggingIds), p.start, clipDuration(clip));
+            moves.push({ id: clip.id, start, trackId: p.trackId });
+          }
+          if (!project.moveClips(moves)) useUiStore.getState().notify('The clip could not be moved there.', 'warning');
           return;
         }
         if (dragging.length === 1) {

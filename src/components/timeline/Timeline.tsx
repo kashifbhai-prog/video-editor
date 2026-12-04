@@ -6,7 +6,7 @@ import { BASE_PX_PER_SECOND, pxPerSecond, useUiStore } from '../../store/uiStore
 import { usePlaybackStore } from '../../store/playbackStore';
 import { previewEngine } from '../../engine/previewEngine';
 import { clipDuration, clipEnd, clipsOnTrack, defaultClipLength, quantizeToFrame, resolvePlacement, sequenceDuration, trackAccepts } from '../../engine/timelineModel';
-import { dropMediaOnNewTrack, dropMediaOnTrack } from '../../services/editingService';
+import { dropMediaOnNewTrack, dropMediaOnTrack, magneticInsertLayout } from '../../services/editingService';
 import { addEffect, applyFilter, applyTransition, cutNear } from '../../services/advancedEditing';
 import { transitionBlocker } from '../../store/projectStore';
 import { transitionDef } from '../../engine/catalog';
@@ -26,6 +26,7 @@ import {
   setDraggedLibraryItem,
   useDragStore,
   useLibraryDropHint,
+  type ClipPreview,
   type LibraryDragItem,
 } from './dragStore';
 import { HEADER_WIDTH, MIN_TIMELINE_SECONDS, RULER_HEIGHT, TIMELINE_TAIL_SECONDS } from './timelineConfig';
@@ -230,6 +231,18 @@ export function Timeline() {
       if (trackId === 'new') return { trackId, start: time, duration: length, valid: true };
       const track = doc.tracks.find((t) => t.id === trackId);
       const valid = !!track && !track.locked && trackAccepts(track.type, media.kind);
+      if (valid && track.isMain && useUiStore.getState().mainMagnet) {
+        // Magnetic main track: show the clips making room where the new clip will go.
+        const slot = magneticInsertLayout(trackId, time, length);
+        const previews: Record<string, ClipPreview> = {};
+        for (const m of slot.moves) {
+          const c = doc.clips[m.id];
+          if (Math.abs(c.start - m.start) > 1e-6) previews[m.id] = { start: m.start, trackId, sourceIn: c.sourceIn, sourceOut: c.sourceOut };
+        }
+        useDragStore.setState({ previews });
+        return { trackId, start: slot.start, duration: length, valid };
+      }
+      if (Object.keys(useDragStore.getState().previews).length) useDragStore.setState({ previews: {} });
       const start = valid ? resolvePlacement(clipsOnTrack(doc, trackId), time, length) : time;
       return { trackId, start, duration: length, valid };
     },
@@ -282,7 +295,7 @@ export function Timeline() {
       },
       onDragLeave: (e) => {
         if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) {
-          useDragStore.setState({ ghost: null });
+          useDragStore.setState({ ghost: null, previews: {} });
           useLibraryDropHint.setState({ hint: null });
         }
       },

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-layout="site" data-nav="blog" data-post="how-to-remove-background-noise-from-video" data-title="How to remove background noise from a video: a complete guide" data-description="Fan hum, traffic, hiss, echo and wind: learn which kind of noise you have, which tool removes it, how strong to go and how to avoid robotic-sounding voices – free, in your browser.">
+<body>
+<div class="container">
+<article class="prose prose-page">
+<span class="kicker">Audio</span>
+<h1>How to remove background noise from a video: a complete guide</h1>
+{{postMeta}}
+<p class="intro">Background noise is the most common reason a good video sounds amateur. A ceiling fan, a generator outside, traffic, a humming fridge, an air conditioner – your ears ignore them while you record, but the microphone hears everything. The good news is that modern noise removal is very effective, even for free. The bad news is that it is easy to overdo, leaving a voice that sounds thin, watery or robotic. This guide explains which kind of noise you are dealing with, which tool fixes it, and how to get a clean result that still sounds natural.</p>
+<div class="toc" data-toc></div>
+
+<h2>First, listen: what kind of noise is it?</h2>
+<p>Put on headphones and play a few seconds where nobody is speaking. Different noises need different treatment, so it helps to name what you hear:</p>
+<ul>
+  <li><strong>Steady hiss or hum</strong> – fans, air conditioners, computer fans, fridges, electrical hum, the faint hiss of a cheap microphone. It is constant and does not change. This is the easiest noise to remove.</li>
+  <li><strong>Low rumble</strong> – traffic, generators, footsteps, wind hitting the microphone, a phone being handled. Most of its energy is in the deep bass, below a speaking voice.</li>
+  <li><strong>Changing background sounds</strong> – people talking in the next room, a TV, dishes, birds, a motorbike passing. These are much harder, because they come and go and some of them sound like speech.</li>
+  <li><strong>Echo (reverb)</strong> – the hollow, "bathroom" sound of a bare room. Technically this is not noise but reflections of the voice itself, and noise removal cannot fully fix it.</li>
+  <li><strong>Clipping</strong> – a harsh, crackling distortion when someone speaks loudly. The recording level was too high and the loud parts are cut off. Unfortunately no tool can fully restore clipped audio.</li>
+</ul>
+<p>Most real recordings have a mix: a steady fan hiss plus some rumble, for example. That is fine – the steps below handle them in the right order.</p>
+
+<h2>The quick fix: AI noise removal</h2>
+<p>For most videos with speech, an AI noise remover gives the best result with the least effort. Unlike older filters, which simply cut certain frequencies, a neural network has learned what human speech sounds like and keeps that while suppressing everything else – including noise that changes over time.</p>
+<p>In <a href="/editor/">Cutistic</a> it works like this:</p>
+<ol>
+  <li>Import your video and place it on the timeline.</li>
+  <li>Select the clip and open <strong>AI tools › Audio enhancement</strong>.</li>
+  <li>Tick <strong>AI noise removal</strong>. Leave <strong>Strength</strong> at its default to start with.</li>
+  <li>Move the playhead to a typical part of the video and click <strong>Original</strong>, then <strong>Enhanced</strong>. Each plays eight seconds, so you can compare the two directly.</li>
+  <li>When you are happy, click <strong>Apply to clip</strong>.</li>
+</ol>
+<p>The processed sound is saved as a new audio file in your library and linked to your clip. Your original file is not changed, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes the whole step. Everything runs on your own computer – the audio is never uploaded.</p>
+<figure><img src="/img/audio.webp" width="2000" height="1125" alt="Audio settings of a clip with volume, fades and equalizer" loading="lazy" /><figcaption>Compare Original and Enhanced before you apply – your ears are the final judge.</figcaption></figure>
+
+<div class="ad-slot" data-ad="blog-article"></div>
+
+<h2>How strong should it be?</h2>
+<p>The most common mistake is to turn noise removal all the way up. At high strength the tool starts removing parts of the voice too: the "s" and "f" sounds get softer, breaths disappear, and the voice can sound metallic or as if it were under water. A tiny bit of remaining background noise sounds far more natural than a damaged voice.</p>
+<p>A practical approach:</p>
+<ul>
+  <li><strong>Light noise</strong> (a quiet fan, mild hiss): 40–60% strength is usually enough.</li>
+  <li><strong>Moderate noise</strong> (air conditioner, distant traffic): 60–80%.</li>
+  <li><strong>Heavy noise</strong> (generator, busy street): go higher, but listen carefully to the end of words and to "s" sounds.</li>
+</ul>
+<p>Always judge with headphones <em>and</em> with phone or laptop speakers. Headphones reveal artefacts; small speakers show you what most viewers will actually hear.</p>
+
+<h2>Make the voice clearer after cleaning</h2>
+<p>Noise removal takes something away. The voice often benefits from a little shaping afterwards, so it sounds present and easy to understand. In the same <strong>Audio enhancement</strong> panel:</p>
+<ul>
+  <li><strong>Voice clarity</strong> applies a ready-made voice EQ. <strong>Light</strong> is subtle, <strong>Clear voice</strong> suits most talking videos, and <strong>Strong (podcast)</strong> gives the close, full sound of a podcast or radio voice.</li>
+  <li><strong>Normalise speech loudness</strong> brings the speech to a steady, comfortable level, so viewers don't have to reach for the volume button.</li>
+</ul>
+<p>You can tick all three options – noise removal, voice clarity and loudness – and apply them together in one step.</p>
+
+<h2>Fix rumble and hum by hand</h2>
+<p>If you prefer manual control, or need to treat a clip without speech, use the clip's own <strong>Audio</strong> section in the properties panel:</p>
+<ul>
+  <li><strong>Low rumble:</strong> lower the <strong>60</strong> band of the <strong>Equalizer</strong> (or the <strong>Bass</strong> slider). Speaking voices have very little energy that low, so you can cut it hard without harming the voice.</li>
+  <li><strong>Hiss between sentences:</strong> the <strong>Noise reduction</strong> slider combines a rumble filter with a noise gate. It quietens the noise <em>between</em> words, but not underneath speech – good for light noise, especially in quiet recordings.</li>
+  <li><strong>Harsh or muffled voice:</strong> a small boost at <strong>4k</strong> adds clarity; a small cut there softens sharp "s" sounds.</li>
+</ul>
+<p>Make small changes – a few decibels is usually enough – and compare with the original by toggling the slider back to 0.</p>
+
+<h2>What noise removal can't fix</h2>
+<p>It helps to know the limits, so you don't spend an hour on something that has to be solved while recording:</p>
+<ul>
+  <li><strong>Strong echo.</strong> AI noise removal reduces some room sound, but a voice recorded in a bare, tiled room will still sound distant. Record closer to the microphone and in a room with soft furnishings.</li>
+  <li><strong>Other voices.</strong> A conversation in the background is speech too, so speech-preserving tools tend to keep part of it.</li>
+  <li><strong>Clipping and distortion.</strong> Once the loud parts are cut off, the information is gone. Record a test first and keep the level well below the maximum.</li>
+  <li><strong>Music under the voice.</strong> Noise removal treats music as noise and damages it. Clean the voice recording <em>before</em> you add background music, and keep music on its own audio track.</li>
+</ul>
+
+<h2>The right order of steps</h2>
+<p>When you edit a whole video, this order gives the best result and avoids doing work twice:</p>
+<ol>
+  <li><strong>Cut first.</strong> Remove mistakes and long pauses – <strong>AI tools › Silence removal</strong> does this quickly.</li>
+  <li><strong>Clean the voice:</strong> noise removal, voice clarity and loudness in <strong>Audio enhancement</strong>.</li>
+  <li><strong>Add music and sound effects</strong> on separate audio tracks, kept well below the voice.</li>
+  <li><strong>Even out the levels:</strong> if you have several clips recorded at different times, <strong>Balance all clip volumes</strong> brings their speech to the same loudness.</li>
+  <li><strong>Generate captions</strong> last – clean audio also gives more accurate automatic captions.</li>
+</ol>
+
+<h2>Prevent noise next time</h2>
+<p>Ten seconds of preparation saves a lot of cleaning:</p>
+<ul>
+  <li>Switch off fans and air conditioners while recording, if you can.</li>
+  <li>Get the microphone closer to your mouth – distance is the biggest cause of noisy audio. A cheap clip-on microphone helps enormously.</li>
+  <li>Record in a room with curtains, carpet or furniture rather than an empty one.</li>
+  <li>Close windows, and choose a quiet time of day.</li>
+  <li>Record a few seconds of silence at the start so you can hear exactly what noise is there.</li>
+</ul>
+<p>For more on recording, see <a href="/blog/make-your-voice-sound-better-in-videos/">9 ways to make your voice sound better in videos</a>. To clean a recording right now, open the <a href="/remove-background-noise-from-video/">remove background noise from video</a> tool – free, without a watermark, and your files stay on your computer.</p>
+</article>
+{{relatedPosts}}
+</div>
+</body>
+</html>

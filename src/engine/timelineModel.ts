@@ -285,6 +285,28 @@ export function rippleTrim(doc: Pick<ProjectDocument, 'clips'>, clip: Clip, timi
 }
 
 /**
+ * Magnetic main track reorder: `others` (the track's clips without the dragged
+ * one) are laid end to end from 0. When `dragged` is given, it is inserted at
+ * time `at` (the pointer) – before the first clip whose centre lies after it –
+ * so dragging a clip past the middle of its neighbour swaps the two, with no gaps.
+ */
+export function packTrack(others: Clip[], dragged?: { id: string; at: number; duration: number }): { id: string; start: number }[] {
+  const sorted = [...others].sort((a, b) => a.start - b.start);
+  const seq: { id: string; duration: number }[] = sorted.map((c) => ({ id: c.id, duration: clipDuration(c) }));
+  if (dragged) {
+    let i = sorted.findIndex((c) => c.start + clipDuration(c) / 2 > dragged.at);
+    if (i < 0) i = sorted.length;
+    seq.splice(i, 0, { id: dragged.id, duration: dragged.duration });
+  }
+  let t = 0;
+  return seq.map((s) => {
+    const out = { id: s.id, start: t };
+    t += s.duration;
+    return out;
+  });
+}
+
+/**
  * Closes the gaps left by deleted clips on a magnetic track: every remaining
  * clip moves left by the total length of the deleted clips that were before it.
  */

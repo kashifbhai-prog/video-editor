@@ -39,7 +39,7 @@ export const MEDIA_DRAG_MIME = 'application/x-reelforge-media';
 let draggedMedia: MediaItem | null = null;
 export const setDraggedMedia = (m: MediaItem | null) => {
   draggedMedia = m;
-  if (!m) useDragStore.setState({ ghost: null });
+  if (!m) useDragStore.setState({ ghost: null, previews: {} });
 };
 export const getDraggedMedia = () => draggedMedia;
 
