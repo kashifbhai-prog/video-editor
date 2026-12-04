@@ -6,7 +6,9 @@ import { previewEngine } from '../engine/previewEngine';
 import {
   clipEnd,
   clipsOnTrack,
+  defaultClipLength,
   newTrackTypeFor,
+  packTrack,
   quantizeToFrame,
   trackAccepts,
   trimLeft,
@@ -108,9 +110,31 @@ export function dropMediaOnTrack(mediaId: string, trackId: string, time: number)
     notify(`${media.kind === 'audio' ? 'Audio' : 'Visual'} media can't be placed on a ${track.type} track.`, 'warning');
     return null;
   }
-  const id = project().addClip(media, trackId, time);
+  // Main-track magnet: the clip is inserted where it is dropped and the clips after it move right.
+  const slot = track.isMain && ui().mainMagnet ? magneticInsertLayout(trackId, time, defaultClipLength(media)) : null;
+  let id: string | null = null;
+  if (slot) {
+    project().transaction(() => {
+      if (slot.moves.length) project().moveClips(slot.moves);
+      id = project().addClip(media, trackId, slot.start);
+    });
+  } else {
+    id = project().addClip(media, trackId, time);
+  }
   afterInsert(id);
   return id;
+}
+
+/**
+ * Packed main-track layout with room for a new clip of `duration` at time `at`:
+ * the new clip's start and the moves for the clips already there.
+ */
+export function magneticInsertLayout(trackId: string, at: number, duration: number) {
+  const others = clipsOnTrack(project().document, trackId);
+  const layout = packTrack(others, { id: '', at, duration });
+  const start = layout.find((l) => l.id === '')!.start;
+  const moves = layout.filter((l) => l.id !== '').map((l) => ({ id: l.id, start: l.start, trackId }));
+  return { start, moves };
 }
 
 /** Drops media below the existing tracks: creates a fitting track first. */
