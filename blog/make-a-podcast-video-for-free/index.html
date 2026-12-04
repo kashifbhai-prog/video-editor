@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-layout="site" data-nav="blog" data-post="make-a-podcast-video-for-free" data-title="How to make a podcast video for free (with one or two cameras)" data-description="Record, edit and publish a video podcast without paid software: setups for one and two cameras, cleaning the sound, side-by-side layouts, captions, chapters and short clips for social media.">
+<body>
+<div class="container">
+<article class="prose prose-page">
+<span class="kicker">Podcasting</span>
+<h1>How to make a podcast video for free (with one or two cameras)</h1>
+{{postMeta}}
+<p class="intro">Podcasts are no longer just audio. On YouTube, Facebook and Instagram, people want to <em>see</em> the conversation – and a video podcast gives you something an audio-only show can't: short clips for social media that bring new listeners every week. You don't need a studio or expensive software to start. Two phones, a quiet room and a free browser editor are enough. This guide walks through the whole process: recording, editing, sound, layout, captions and publishing.</p>
+<div class="toc" data-toc></div>
+
+<h2>Choose your setup</h2>
+<p>Start with what you have. You can always upgrade later.</p>
+<h3>One camera</h3>
+<p>One phone on a stand, framing the host – or both people side by side in a wide shot. This is the simplest setup and perfectly fine for a solo show, a lecture-style podcast or an interview where you sit close together. Use the back camera and film in 1080p or 4K at 30 fps; 4K lets you crop in later to create a closer shot of each person.</p>
+<h3>Two cameras</h3>
+<p>One phone for each person, each framing one face. This is the classic podcast look: you can cut to whoever is speaking, or show both side by side. Any two phones work; try to use the same frame rate and similar settings on both so the shots match.</p>
+<h3>Audio – the part that matters most</h3>
+<p>Listeners forgive a simple picture, but not bad sound. Ideally, every speaker has their own microphone close to their mouth:</p>
+<ul>
+  <li><strong>Clip-on (lavalier) microphones</strong> plugged into each person's phone are cheap and sound far better than a phone on a table.</li>
+  <li>No microphones? Put each recording phone <strong>close</strong> to the person it films – an arm's length at most – and record in a room with curtains, carpet or furniture to reduce echo.</li>
+  <li>Switch off fans and air conditioners while recording, and put all phones on <strong>Do Not Disturb</strong>.</li>
+</ul>
+
+<h2>Record so the edit is easy</h2>
+<ul>
+  <li><strong>Clap once at the start</strong> with both cameras recording. The sharp spike in each recording's waveform makes it easy to line the cameras up later.</li>
+  <li><strong>Record a few seconds of silence</strong> before you begin talking, so you can hear what background noise is there.</li>
+  <li><strong>Keep going after mistakes.</strong> Pause, then repeat the sentence. Cutting is easy; re-recording a good moment is not.</li>
+  <li><strong>Check storage and battery.</strong> An hour of 1080p video can take several gigabytes. Long recordings also warm up phones – keep them out of the sun.</li>
+</ul>
+
+<div class="ad-slot" data-ad="blog-article"></div>
+
+<h2>Edit the conversation</h2>
+<p>Open <a href="/editor/">Cutistic</a> in your browser – there is nothing to install, and your recordings stay on your computer. Choose <strong>16:9</strong> as the aspect ratio for a YouTube podcast.</p>
+
+<h3>1. Line up the cameras</h3>
+<p>With two cameras, put the first recording on the main track and the second on an overlay track above it. Zoom into the start of the timeline and find the clap in both audio waveforms. Drag the upper clip left or right until the two spikes line up. Play a few seconds – if the lips match the voice, you are done.</p>
+<p>Then decide which audio to keep. If each person had their own microphone, keep both. If not, keep the clearer recording and mute the other clip by setting its <strong>Clip volume</strong> to zero in the <strong>Audio</strong> section.</p>
+
+<h3>2. Cut the start, the end and the long pauses</h3>
+<p>Remove the clap, the setup chatter and the goodbyes at the end. Then tighten the conversation: select the clip and use <strong>AI tools › Silence removal</strong>. Click <strong>Detect silence</strong>, review the red bands, untick any pauses you want to keep, and remove the rest. Because all tracks are cut together, both cameras stay in sync. Keep a little breathing room with the <strong>Keep around speech</strong> setting – a conversation needs natural pauses to feel real.</p>
+<figure><img src="/img/ai-silence.webp" width="2000" height="1125" alt="Detected pauses shown as red bands across the timeline, next to the silence removal panel" loading="lazy" /><figcaption>Silence removal cuts all tracks together, so a two-camera podcast stays in sync.</figcaption></figure>
+
+<h3>3. Choose a layout</h3>
+<p>There are two common podcast layouts:</p>
+<ul>
+  <li><strong>Cut between speakers.</strong> At each change of speaker, split the clips with <kbd>S</kbd> and hide the camera you don't need for that part (delete the piece on the overlay track to show the main camera, or keep it to show the second one). This is more work but looks the most professional.</li>
+  <li><strong>Side by side.</strong> Show both people at once for the whole episode. Select the first clip and, in <strong>Transform</strong>, set <strong>Scale</strong> to about 50% and move <strong>Position X</strong> to the left; do the same for the second clip and move it to the right. A dark <strong>Background</strong> colour in the project settings fills the space above and below.</li>
+</ul>
+<p>Many podcasts mix both: side by side for introductions and lively discussion, a single speaker for longer answers.</p>
+
+<h3>4. Make the sound clean and even</h3>
+<p>Select each speaker's clip and open <strong>AI tools › Audio enhancement</strong>. Tick <strong>AI noise removal</strong>, choose <strong>Strong (podcast)</strong> under <strong>Voice clarity</strong> for that full, close radio sound, and tick <strong>Normalise speech loudness</strong>. Compare <strong>Original</strong> and <strong>Enhanced</strong>, then click <strong>Apply to clip</strong>.</p>
+<p>When both voices are done, click <strong>Balance all clip volumes</strong> so neither person is louder than the other. Our guide on <a href="/blog/how-to-remove-background-noise-from-video/">removing background noise</a> explains how to choose the right strength.</p>
+
+<h3>5. Add an intro, names and music</h3>
+<ul>
+  <li><strong>Start with the best moment.</strong> A 10–20 second preview of the most interesting part of the conversation works better than a long intro. Split it out, duplicate it with <kbd>Ctrl</kbd>+<kbd>D</kbd> and drag the copy to the start.</li>
+  <li><strong>Names on screen.</strong> Add each guest's name with the <strong>Lower third</strong> text style the first time they speak.</li>
+  <li><strong>Music</strong> for the intro and outro only, on its own audio track. Use <strong>Fade in</strong> and <strong>Fade out</strong> so it doesn't start or stop abruptly, and never let it play loudly under the conversation.</li>
+</ul>
+
+<h3>6. Add captions</h3>
+<p>Captions help viewers who watch without sound and people who are not native speakers. In the <strong>Captions</strong> section, click <strong>Generate captions</strong>, choose the spoken language and read through the result to fix names and technical terms. Captions work for Urdu, Hindi, Arabic, English and many other languages.</p>
+<figure><img src="/img/captions.webp" width="2000" height="1125" alt="Generated captions in the caption editor" loading="lazy" /><figcaption>Automatic captions – proofread names and technical terms before you export.</figcaption></figure>
+
+<h2>Turn one episode into many clips</h2>
+<p>The real power of a video podcast is the short clips. One hour-long episode can give you five to ten Shorts, Reels or TikToks – and those clips are what bring new people to the full episode.</p>
+<ol>
+  <li>Open <strong>AI tools › Summary &amp; highlights</strong>, choose a <strong>Highlight length</strong> (for example 30 or 60 seconds) and click <strong>Summarise video</strong>. You get a short summary, a list of important moments with their times, and suggested highlights.</li>
+  <li>Tick the highlights you like and click <strong>Insert highlight reel</strong>. The selected parts are copied to the end of the timeline, ready to export as their own clip.</li>
+  <li>For vertical platforms, export the highlight, then start a <strong>New project</strong>, set the aspect ratio to <strong>9:16</strong> and import the exported clip. Scale it up so the speaker's face fills the frame, and add captions in a large, bold style.</li>
+</ol>
+<p>The summary and the list of important moments are also a great starting point for your episode description and YouTube chapters (00:00 Introduction, 04:12 First topic…).</p>
+
+<h2>Export and publish</h2>
+<p>Click <strong>Export</strong>, choose 1080p and the frame rate you recorded at, and H.264 for the widest compatibility. Long episodes take a while – the export runs on your computer, so keep the tab open. See <a href="/blog/best-video-export-settings/">the best video export settings</a> for details.</p>
+<p>When you publish, write a description that says what listeners will learn, add chapters, and post your short clips over the following days, each one pointing back to the full episode.</p>
+
+<h2>Checklist</h2>
+<ol>
+  <li>A microphone (or phone) close to each speaker, quiet room, Do Not Disturb on.</li>
+  <li>Clap at the start; cameras lined up in the edit.</li>
+  <li>Setup chatter and long pauses removed.</li>
+  <li>Layout chosen: cuts between speakers, side by side, or both.</li>
+  <li>Noise removed, voices clear and balanced.</li>
+  <li>Short preview at the start, names on screen, music only at the start and end.</li>
+  <li>Captions generated and proofread.</li>
+  <li>Highlight clips made for Shorts and Reels.</li>
+</ol>
+<p>A video podcast is a lot of value from a single conversation. Everything in this guide is free in <a href="/editor/">Cutistic</a> – no install, no watermark, and your recordings never leave your computer.</p>
+</article>
+{{relatedPosts}}
+</div>
+</body>
+</html>
