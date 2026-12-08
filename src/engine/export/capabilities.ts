@@ -28,6 +28,18 @@ export interface ExportCapabilities {
   hardwareAvc: boolean;
 }
 
+let aacRegistered: Promise<boolean> | null = null;
+/** Loads and registers the WASM AAC encoder once (only for browsers without a native one). */
+function ensureAacEncoder(): Promise<boolean> {
+  aacRegistered ??= import('@mediabunny/aac-encoder')
+    .then((m) => {
+      m.registerAacEncoder();
+      return true;
+    })
+    .catch(() => false);
+  return aacRegistered;
+}
+
 let maxDimCache: number | null = null;
 function gpuMaxDimension(): number {
   if (maxDimCache !== null) return maxDimCache;
@@ -62,14 +74,12 @@ export async function probeExportCapabilities(aspect: AspectRatio, fps: FrameRat
     }
   }
   let audioCodec: ExportCapabilities['audioCodec'] = null;
-  if (typeof AudioEncoder !== 'undefined') {
-    for (const c of ['aac', 'opus'] as const) {
-      if (await canEncodeAudio(c, { numberOfChannels: 2, sampleRate: 48000, bitrate: 160_000 }).catch(() => false)) {
-        audioCodec = c;
-        break;
-      }
-    }
-  }
+  const audioCfg = { numberOfChannels: 2, sampleRate: 48000, bitrate: 160_000 };
+  if (typeof AudioEncoder !== 'undefined' && (await canEncodeAudio('aac', audioCfg).catch(() => false))) audioCodec = 'aac';
+  // No native AAC (Firefox): use the WASM AAC encoder so the file plays everywhere.
+  // Opus-in-MP4 is silent in Windows Media Player, WhatsApp, Instagram, …
+  if (!audioCodec && (await ensureAacEncoder()) && (await canEncodeAudio('aac', audioCfg).catch(() => false))) audioCodec = 'aac';
+  if (!audioCodec && typeof AudioEncoder !== 'undefined' && (await canEncodeAudio('opus', audioCfg).catch(() => false))) audioCodec = 'opus';
   const hardwareAvc =
     webCodecs &&
     (await canEncodeVideo('avc', { width: 1920, height: 1080, frameRate: fps, bitrate: 8e6, hardwareAcceleration: 'prefer-hardware' }).catch(() => false));

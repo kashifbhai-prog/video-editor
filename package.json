@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
+    "@mediabunny/aac-encoder": "1.62.1",
     "@mediapipe/tasks-vision": "1.1.1",
     "@shiguredo/rnnoise-wasm": "2025.1.5",
     "lucide-react": "^0.468.0",

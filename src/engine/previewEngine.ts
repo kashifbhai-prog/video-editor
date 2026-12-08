@@ -34,6 +34,10 @@ interface Player {
   failed: boolean;
   /** Soft sync in progress (playback-rate nudging). */
   correcting: boolean;
+  /** Smoothed drift (seconds) while playing; null = start over. */
+  driftAvg: number | null;
+  /** Rate correction currently applied (fraction, in RATE_STEP steps). */
+  rateAdjust: number;
   /** Output has started since the last play() (the 'playing' event fired). */
   started: boolean;
   /** performance.now() of the pending play() call, for latency measurement. */
@@ -68,6 +72,14 @@ const MAX_RATE_ADJUST = 0.08;
 /** Above this drift, allow up to ±20 % so start-up errors clear in a fraction of a second. */
 const FAST_SYNC_DRIFT = 0.06;
 const MAX_FAST_RATE_ADJUST = 0.2;
+/**
+ * Some browsers (Firefox) report a jittery currentTime: tens of ms back and forth
+ * between frames. Correcting the rate from the raw value chases that noise and every
+ * rate change is audible (warbling). The drift is smoothed per frame, and the rate
+ * moves in whole 1 % steps so it is not reset on every frame.
+ */
+const DRIFT_SMOOTHING = 0.12;
+const RATE_STEP = 0.01;
 /** Never wait longer than this for elements to start after Play. */
 const MAX_START_GATE_MS = 300;
 /** Never hold the clock longer than this for a buffering element. */
@@ -374,6 +386,8 @@ class PreviewEngine {
       if (active && frozen) {
         // Hold a frame: a transition beyond the media's range, or reversed playback (seek-driven).
         p.correcting = false;
+        p.driftAvg = null;
+        p.rateAdjust = 0;
         this.stopElement(p);
         // While playing, let an in-flight seek finish (the next tick retargets);
         // when paused there is no next tick, so always apply the latest target.
@@ -387,11 +401,15 @@ class PreviewEngine {
         if (this.playing) {
           if (!el.seeking) {
             // Positive drift = element ahead of the clock (in source seconds).
-            const drift = el.currentTime - target;
-            if (Math.abs(drift) > HARD_RESYNC) {
+            const raw = el.currentTime - target;
+            if (Math.abs(raw) > HARD_RESYNC) {
               el.currentTime = target;
               p.correcting = false;
+              p.driftAvg = null;
+              p.rateAdjust = 0;
             } else {
+              p.driftAvg = p.driftAvg === null ? raw : p.driftAvg + (raw - p.driftAvg) * DRIFT_SMOOTHING;
+              const drift = p.driftAvg;
               // Media elements start a few tens of ms after play() and run on
               // their own clock; nudge the rate so they converge smoothly instead
               // of stuttering through repeated seeks. Hysteresis avoids hunting.
@@ -400,14 +418,20 @@ class PreviewEngine {
               if (p.correcting) {
                 // Gentle (±8 %) for small drift; faster catch-up for larger drift.
                 const cap = Math.abs(drift) > FAST_SYNC_DRIFT ? MAX_FAST_RATE_ADJUST : MAX_RATE_ADJUST;
-                const adjust = Math.max(-cap, Math.min(cap, -drift * RATE_GAIN));
-                rate = it.clip.speed * (1 + adjust);
+                const want = Math.max(-cap, Math.min(cap, -drift * RATE_GAIN));
+                // Hysteresis: move to another step only when clearly past it (no flip-flopping on a boundary).
+                if (Math.abs(want - p.rateAdjust) > RATE_STEP * 0.75) p.rateAdjust = Math.round(want / RATE_STEP) * RATE_STEP;
+                rate = it.clip.speed * (1 + p.rateAdjust);
+              } else {
+                p.rateAdjust = 0;
               }
             }
           }
           this.startElement(p);
         } else {
           p.correcting = false;
+          p.driftAvg = null;
+          p.rateAdjust = 0;
           this.stopElement(p);
           // Paused: show the frame the export renders for this output frame (centre sampling).
           const still = this.visualTarget(it, el, t, target);
@@ -415,6 +439,8 @@ class PreviewEngine {
         }
       } else {
         p.correcting = false;
+        p.driftAvg = null;
+        p.rateAdjust = 0;
         // Pre-roll: elements need ~startLatency after play() before they output,
         // so a clip starting mid-playback is started that much early (muted, not drawn).
         const entry = this.sourceTarget(it, it.renderStart);
@@ -478,7 +504,7 @@ class PreviewEngine {
     const el = document.createElement(audioOnly ? 'audio' : 'video');
     el.preload = 'auto';
     if (el instanceof HTMLVideoElement) el.playsInline = true;
-    const player: Player = { el, url, failed: false, correcting: false, started: false, playCalledAt: 0, startPos: 0, hasFrame: false, pendingPresent: false, dispose: () => undefined };
+    const player: Player = { el, url, failed: false, correcting: false, driftAvg: null, rateAdjust: 0, started: false, playCalledAt: 0, startPos: 0, hasFrame: false, pendingPresent: false, dispose: () => undefined };
     // Re-render when a paused element lands on its frame.
     const onFrameReady = () => !this.playing && this.emitFrame();
     const onError = () => {
