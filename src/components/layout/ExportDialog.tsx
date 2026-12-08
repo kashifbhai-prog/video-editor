@@ -202,6 +202,12 @@ function SettingsView() {
         <Warn>This browser has no WebCodecs video encoder, so it cannot render video files. Use a recent Chrome, Edge or Safari 16.4+ / Firefox 130+.</Warn>
       )}
       {resSupport && !resSupport.supported && <Warn>{resSupport.reason}. Choose a lower resolution or the other codec.</Warn>}
+      {hasAudio && caps?.audioCodec === 'opus' && (
+        <Warn>
+          This browser can only save the sound as Opus. Some players and apps (Windows Media Player, WhatsApp, Instagram) play such files without sound. For
+          sound that works everywhere, export in Chrome or Edge.
+        </Warn>
+      )}
       {missing > 0 && <Warn>{missing} clip(s) have missing media and must be removed or re-imported before exporting.</Warn>}
       {Object.values(doc.clips).some((c) => c.reversed) && (
         <p className="text-[11px] text-fg-subtle">Reversed clips are exported silent (as in the preview); their picture is rendered backwards.</p>
