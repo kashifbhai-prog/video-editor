@@ -1,7 +1,7 @@
 import { canEncodeAudio, canEncodeVideo } from 'mediabunny';
 import type { AspectRatio, ExportResolution, ExportVideoCodec, FrameRate } from '../../types';
 import { GLRenderer } from '../gl/glRenderer';
-import { EXPORT_RESOLUTIONS, exportSize } from './exportSettings';
+import { AUDIO_BITRATES, EXPORT_RESOLUTIONS, exportSize } from './exportSettings';
 
 // ---------------------------------------------------------------------------
 // What this browser can actually export. Every option shown in the export
@@ -24,6 +24,8 @@ export interface ExportCapabilities {
   video: Record<ExportVideoCodec, ResolutionSupport[]>;
   /** First supported of AAC → Opus (both valid in MP4), or null. */
   audioCodec: 'aac' | 'opus' | null;
+  /** Audio bitrates the chosen codec accepts (Windows' AAC encoder stops at 192 kbps). */
+  audioBitrates: number[];
   /** Hardware encoding is available for H.264 at 1080p. */
   hardwareAvc: boolean;
 }
@@ -38,6 +40,16 @@ function ensureAacEncoder(): Promise<boolean> {
     })
     .catch(() => false);
   return aacRegistered;
+}
+
+/** The highest supported audio bitrate that is not above the requested one (or the lowest supported). */
+export async function fitAudioBitrate(codec: 'aac' | 'opus', wanted: number): Promise<number> {
+  const cfg = { numberOfChannels: 2, sampleRate: 48000 };
+  const tries = [wanted, ...AUDIO_BITRATES.filter((b) => b < wanted).reverse()];
+  for (const bitrate of tries) {
+    if (await canEncodeAudio(codec, { ...cfg, bitrate }).catch(() => false)) return bitrate;
+  }
+  return wanted;
 }
 
 let maxDimCache: number | null = null;
@@ -80,8 +92,14 @@ export async function probeExportCapabilities(aspect: AspectRatio, fps: FrameRat
   // Opus-in-MP4 is silent in Windows Media Player, WhatsApp, Instagram, …
   if (!audioCodec && (await ensureAacEncoder()) && (await canEncodeAudio('aac', audioCfg).catch(() => false))) audioCodec = 'aac';
   if (!audioCodec && typeof AudioEncoder !== 'undefined' && (await canEncodeAudio('opus', audioCfg).catch(() => false))) audioCodec = 'opus';
+  const audioBitrates: number[] = [];
+  if (audioCodec) {
+    for (const bitrate of AUDIO_BITRATES) {
+      if (await canEncodeAudio(audioCodec, { ...audioCfg, bitrate }).catch(() => false)) audioBitrates.push(bitrate);
+    }
+  }
   const hardwareAvc =
     webCodecs &&
     (await canEncodeVideo('avc', { width: 1920, height: 1080, frameRate: fps, bitrate: 8e6, hardwareAcceleration: 'prefer-hardware' }).catch(() => false));
-  return { webCodecs, webgl2, maxDimension, video, audioCodec, hardwareAvc };
+  return { webCodecs, webgl2, maxDimension, video, audioCodec, audioBitrates, hardwareAvc };
 }

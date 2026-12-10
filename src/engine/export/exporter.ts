@@ -17,6 +17,7 @@ import { composeLayers, isItemActive, videoSampleTarget, type MediaContentProvid
 import { GLRenderer } from '../gl/glRenderer';
 import { renderAudioMix } from './audioRender';
 import { exportSize } from './exportSettings';
+import { fitAudioBitrate } from './capabilities';
 import { matchPreviewColorSpace, retagFrame } from './colorMatch';
 import { matteEngine } from '../ai/matte';
 
@@ -306,7 +307,8 @@ export async function runExport(opts: {
     output.addVideoTrack(videoSource, { frameRate: fps });
     let audioSource: AudioBufferSource | null = null;
     if (mix && opts.audioCodec) {
-      audioSource = new AudioBufferSource({ codec: opts.audioCodec, bitrate: settings.audioBitrate });
+      const bitrate = await fitAudioBitrate(opts.audioCodec, settings.audioBitrate);
+      audioSource = new AudioBufferSource({ codec: opts.audioCodec, bitrate });
       output.addAudioTrack(audioSource);
     }
     await output.start();

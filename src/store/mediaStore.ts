@@ -31,6 +31,8 @@ interface MediaState {
   restoreFromRecords: (records: StoredMediaRecord[]) => void;
   clearAll: () => void;
   getById: (id: string) => MediaItem | undefined;
+  /** Points a media item at another copy of its file (e.g. the one kept in IndexedDB). */
+  relink: (id: string, blob: Blob) => void;
 }
 
 export const useMediaStore = create<MediaState>()((set, get) => {
@@ -180,5 +182,12 @@ export const useMediaStore = create<MediaState>()((set, get) => {
     },
 
     getById: (id) => get().items.find((m) => m.id === id),
+
+    relink: (id, blob) => {
+      const old = get().getById(id);
+      if (!old) return;
+      patch(id, { url: URL.createObjectURL(blob) });
+      URL.revokeObjectURL(old.url);
+    },
   };
 });

@@ -6,6 +6,7 @@ import type { ExportCapabilities } from '../engine/export/capabilities';
 import { defaultExportSettings } from '../engine/export/exportSettings';
 import type { ExportProgress, ExportResult } from '../engine/export/exporter';
 import { track } from './analytics';
+import { mediaStorage } from '../utils/storage';
 import type { ExportSettings } from '../types';
 
 // ---------------------------------------------------------------------------
@@ -89,6 +90,7 @@ export async function startExport() {
   window.addEventListener('beforeunload', onBeforeUnload);
   track('export_start', { resolution: settings.resolution, fps: settings.frameRate, codec: settings.videoCodec });
   try {
+    await ensureMediaReadable();
     const { runExport } = await import('../engine/export/exporter');
     const result = await runExport({
       doc: useProjectStore.getState().document,
@@ -113,6 +115,45 @@ export async function startExport() {
   } finally {
     controller = null;
     window.removeEventListener('beforeunload', onBeforeUnload);
+  }
+}
+
+/** Reads the first bytes only: a moved / changed original makes this throw ("Failed to fetch"). */
+async function canRead(src: string | Blob): Promise<boolean> {
+  try {
+    const stream = typeof src === 'string' ? (await fetch(src)).body : src.slice(0, 64 * 1024).stream();
+    if (!stream) return false;
+    const reader = stream.getReader();
+    await reader.read();
+    await reader.cancel().catch(() => undefined);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * An imported file stops being readable when the original is moved, renamed or edited on disk.
+ * Re-link such media to the copy kept in the browser's storage; if there is none, name the file.
+ */
+async function ensureMediaReadable() {
+  const doc = useProjectStore.getState().document;
+  const used = new Set(Object.values(doc.clips).filter((c) => !c.text).map((c) => c.mediaId));
+  const unreadable: string[] = [];
+  for (const m of useMediaStore.getState().items) {
+    if (!used.has(m.id) || m.status !== 'ready' || (await canRead(m.url))) continue;
+    // Storage can stall (e.g. another tab blocks the database): never let that hang the export.
+    const rec = await Promise.race([
+      mediaStorage.get(m.id).catch(() => undefined),
+      new Promise<undefined>((resolve) => setTimeout(resolve, 5000)),
+    ]);
+    if (rec?.blob && (await canRead(rec.blob))) useMediaStore.getState().relink(m.id, rec.blob);
+    else unreadable.push(`"${m.name}"`);
+  }
+  if (unreadable.length) {
+    throw new Error(
+      `The original file was moved, renamed or changed after import, so it can no longer be read: ${unreadable.join(', ')}. Import it again and replace the clip.`,
+    );
   }
 }
 

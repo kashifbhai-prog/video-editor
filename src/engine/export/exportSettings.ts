@@ -11,6 +11,8 @@ export const EXPORT_RESOLUTIONS: { value: ExportResolution; label: string; short
 
 export const EXPORT_FRAME_RATES: FrameRate[] = [24, 25, 30, 50, 60];
 
+export const AUDIO_BITRATES = [96_000, 128_000, 160_000, 192_000, 256_000, 320_000];
+
 export const VIDEO_CODEC_LABEL: Record<ExportVideoCodec, string> = { avc: 'H.264 (AVC)', hevc: 'H.265 (HEVC)' };
 
 /** Output pixel size (even dimensions, short side = resolution). */
@@ -32,7 +34,7 @@ export function presetBitrate(preset: Exclude<ExportPreset, 'custom'>, w: number
 export const PRESETS: { value: ExportPreset; label: string; description: string }[] = [
   { value: 'draft', label: 'Draft', description: '480p · low bitrate · fast, small file for review' },
   { value: 'standard', label: 'Standard', description: '1080p · balanced bitrate · AAC 160 kbps' },
-  { value: 'high', label: 'High quality', description: '1080p · high bitrate · AAC 256 kbps' },
+  { value: 'high', label: 'High quality', description: '1080p · high bitrate · AAC 192 kbps' },
   { value: 'custom', label: 'Custom', description: 'Choose every setting yourself' },
 ];
 
@@ -46,7 +48,7 @@ export function applyPreset(s: ExportSettings, preset: ExportPreset, aspect: Asp
     preset,
     resolution,
     videoBitrate: presetBitrate(preset, width, height, s.frameRate, s.videoCodec),
-    audioBitrate: preset === 'draft' ? 96_000 : preset === 'standard' ? 160_000 : 256_000,
+    audioBitrate: preset === 'draft' ? 96_000 : preset === 'standard' ? 160_000 : 192_000,
   };
 }
 

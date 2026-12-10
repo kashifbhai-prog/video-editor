@@ -15,6 +15,7 @@ import {
 } from '../../services/exportService';
 import {
   applyPreset,
+  AUDIO_BITRATES,
   EXPORT_FRAME_RATES,
   EXPORT_RESOLUTIONS,
   exportSize,
@@ -44,8 +45,6 @@ const STAGE_LABEL: Record<ExportStage, string> = {
   verify: 'Verifying output',
 };
 
-const AUDIO_BITRATES = [96_000, 128_000, 160_000, 192_000, 256_000, 320_000];
-
 const fmtClock = (s: number) => {
   const m = Math.floor(s / 60);
   return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -62,7 +61,10 @@ function SettingsView() {
   const { width, height } = exportSize(doc.canvas.aspectRatio, settings.resolution);
   const resSupport = caps?.video[settings.videoCodec].find((r) => r.resolution === settings.resolution);
   const hasAudio = useMediaStore((s) => Object.values(doc.clips).some((c) => ['audio', 'video'].includes(s.items.find((m) => m.id === c.mediaId)?.kind ?? '')));
-  const estBytes = ((settings.videoBitrate + (caps?.audioCodec && hasAudio ? settings.audioBitrate : 0)) * duration) / 8;
+  const audioBitrates = caps?.audioBitrates?.length ? caps.audioBitrates : AUDIO_BITRATES;
+  // What the export will really use: the requested bitrate, or the highest one below it the browser accepts.
+  const audioBitrate = [...audioBitrates].reverse().find((b) => b <= settings.audioBitrate) ?? audioBitrates[0];
+  const estBytes = ((settings.videoBitrate + (caps?.audioCodec && hasAudio ? audioBitrate : 0)) * duration) / 8;
 
   // Re-probe when aspect or frame rate change (encoder support depends on both).
   useEffect(() => {
@@ -167,8 +169,8 @@ function SettingsView() {
         <PropertyRow label="Audio bitrate">
           <Select<number>
             ariaLabel="Audio bitrate"
-            value={settings.audioBitrate}
-            options={AUDIO_BITRATES.map((b) => ({ value: b, label: `${b / 1000} kbps` }))}
+            value={audioBitrate}
+            options={audioBitrates.map((b) => ({ value: b, label: `${b / 1000} kbps` }))}
             onChange={(audioBitrate) => custom({ audioBitrate })}
           />
         </PropertyRow>
@@ -184,7 +186,7 @@ function SettingsView() {
               ? 'No audio clips'
               : caps
                 ? caps.audioCodec
-                  ? `${caps.audioCodec === 'aac' ? 'AAC' : 'Opus'} · ${settings.audioBitrate / 1000} kbps · 48 kHz stereo`
+                  ? `${caps.audioCodec === 'aac' ? 'AAC' : 'Opus'} · ${audioBitrate / 1000} kbps · 48 kHz stereo`
                   : 'No audio encoder in this browser – the video will be exported WITHOUT audio'
                 : 'Checking…'
           }
