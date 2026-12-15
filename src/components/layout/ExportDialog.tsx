@@ -19,6 +19,7 @@ import {
   EXPORT_FRAME_RATES,
   EXPORT_RESOLUTIONS,
   exportSize,
+  exportTooLongMessage,
   formatBitrate,
   presetBitrate,
   PRESETS,
@@ -27,7 +28,7 @@ import {
 } from '../../engine/export/exportSettings';
 import type { ExportStage } from '../../engine/export/exporter';
 import { ASPECT_RATIOS } from '../../utils/canvas';
-import { sequenceDuration } from '../../engine/timelineModel';
+import { longestEmptyGap, sequenceDuration } from '../../engine/timelineModel';
 import { formatBytes, formatDuration } from '../../utils/format';
 import type { AspectRatio, ExportPreset, ExportResolution, ExportVideoCodec, FrameRate } from '../../types';
 import { Dialog } from '../controls/Dialog';
@@ -58,6 +59,7 @@ function SettingsView() {
   const settings = useExportStore((s) => s.settings) ?? getExportSettings();
   const missing = useMediaStore((s) => Object.values(doc.clips).filter((c) => !c.text && s.items.find((m) => m.id === c.mediaId)?.status !== 'ready').length);
   const duration = sequenceDuration(doc);
+  const tooLong = exportTooLongMessage(duration, longestEmptyGap(doc));
   const { width, height } = exportSize(doc.canvas.aspectRatio, settings.resolution);
   const resSupport = caps?.video[settings.videoCodec].find((r) => r.resolution === settings.resolution);
   const hasAudio = useMediaStore((s) => Object.values(doc.clips).some((c) => ['audio', 'video'].includes(s.items.find((m) => m.id === c.mediaId)?.kind ?? '')));
@@ -210,6 +212,7 @@ function SettingsView() {
           sound that works everywhere, export in Chrome or Edge.
         </Warn>
       )}
+      {tooLong && <Warn>{tooLong}</Warn>}
       {missing > 0 && <Warn>{missing} clip(s) have missing media and must be removed or re-imported before exporting.</Warn>}
       {Object.values(doc.clips).some((c) => c.reversed) && (
         <p className="text-[11px] text-fg-subtle">Reversed clips are exported silent (as in the preview); their picture is rendered backwards.</p>
@@ -339,7 +342,8 @@ export function ExportDialog() {
   });
   const close = () => useUiStore.getState().openDialog(null);
   const supported = !!caps?.video[settings.videoCodec].find((r) => r.resolution === settings.resolution)?.supported;
-  const canExport = hasClips && supported && missingCount === 0 && !!settings.fileName.trim();
+  const tooLong = useProjectStore((s) => !!exportTooLongMessage(sequenceDuration(s.document), { start: 0, length: 0 }));
+  const canExport = hasClips && supported && !tooLong && missingCount === 0 && !!settings.fileName.trim();
   const size = useMemo(() => exportSize(aspect, settings.resolution), [aspect, settings.resolution]);
 
   let body: React.ReactNode;

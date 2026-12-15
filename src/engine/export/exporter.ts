@@ -16,7 +16,9 @@ import { buildTimelineSequence, type Sequence, type SequenceItem } from '../sequ
 import { composeLayers, isItemActive, videoSampleTarget, type MediaContentProvider } from '../composition';
 import { GLRenderer } from '../gl/glRenderer';
 import { renderAudioMix } from './audioRender';
-import { exportSize } from './exportSettings';
+import { exportSize, exportTooLongMessage } from './exportSettings';
+import { longestEmptyGap } from '../timelineModel';
+import { mediaBlob } from '../../store/mediaStore';
 import { fitAudioBitrate } from './capabilities';
 import { matchPreviewColorSpace, retagFrame } from './colorMatch';
 import { matteEngine } from '../ai/matte';
@@ -203,6 +205,8 @@ export async function runExport(opts: {
   const mediaById = new Map(opts.media.map((m) => [m.id, m]));
   const seq: Sequence = { ...buildTimelineSequence(doc, mediaById), fps };
   if (seq.duration <= 0) throw new ExportError('The timeline is empty – add clips before exporting.');
+  const tooLong = exportTooLongMessage(seq.duration, longestEmptyGap(doc));
+  if (tooLong) throw new ExportError(tooLong);
   const missing = Object.values(doc.clips).filter((c) => !c.text && mediaById.get(c.mediaId)?.status !== 'ready');
   if (missing.length) {
     throw new ExportError(`Some clips have missing or unreadable media: ${missing.slice(0, 4).map((c) => c.name).join(', ')}${missing.length > 4 ? '…' : ''}. Remove them or re-import the files.`);
@@ -235,7 +239,8 @@ export async function runExport(opts: {
       const media = it.media!;
       let input = inputs.get(media.id);
       if (!input) {
-        const blob = await (await fetch(media.url)).blob();
+        // Read the file itself (only the parts needed); fetching the URL would copy it whole.
+        const blob = mediaBlob(media.id) ?? (await (await fetch(media.url)).blob());
         input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
         inputs.set(media.id, input);
       }

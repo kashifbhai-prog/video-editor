@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { useProjectStore } from '../store/projectStore';
-import { useMediaStore } from '../store/mediaStore';
+import { mediaBlob, useMediaStore } from '../store/mediaStore';
 import { previewEngine } from '../engine/previewEngine';
 import type { ExportCapabilities } from '../engine/export/capabilities';
 import { defaultExportSettings } from '../engine/export/exportSettings';
@@ -141,7 +141,7 @@ async function ensureMediaReadable() {
   const used = new Set(Object.values(doc.clips).filter((c) => !c.text).map((c) => c.mediaId));
   const unreadable: string[] = [];
   for (const m of useMediaStore.getState().items) {
-    if (!used.has(m.id) || m.status !== 'ready' || (await canRead(m.url))) continue;
+    if (!used.has(m.id) || m.status !== 'ready' || (await canRead(mediaBlob(m.id) ?? m.url))) continue;
     // Storage can stall (e.g. another tab blocks the database): never let that hang the export.
     const rec = await Promise.race([
       mediaStorage.get(m.id).catch(() => undefined),

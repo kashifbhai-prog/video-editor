@@ -22,6 +22,14 @@ function toMeta(item: MediaItem): PersistedMediaMeta {
   return meta;
 }
 
+/**
+ * The file behind each media item (the imported File, or the copy restored from IndexedDB).
+ * Export reads it directly: fetching the object URL copies the whole file, which fails for
+ * large videos ("Failed to fetch").
+ */
+const blobs = new Map<string, Blob>();
+export const mediaBlob = (id: string): Blob | undefined => blobs.get(id);
+
 interface MediaState {
   items: MediaItem[];
   importing: number;
@@ -78,6 +86,7 @@ export const useMediaStore = create<MediaState>()((set, get) => {
         notify(`${rejected.length} files were skipped (unsupported type or invalid file).`, 'error');
 
       if (!accepted.length) return;
+      for (const a of accepted) blobs.set(a.item.id, a.file);
 
       set((s) => ({
         items: [...s.items, ...accepted.map((a) => a.item)],
@@ -148,6 +157,7 @@ export const useMediaStore = create<MediaState>()((set, get) => {
       // An item still being probed is revoked by the import worker once it finishes,
       // otherwise the probe would fail reading a revoked URL.
       if (item.status !== 'processing') URL.revokeObjectURL(item.url);
+      blobs.delete(id);
       set((s) => ({ items: s.items.filter((m) => m.id !== id) }));
       const ui = useUiStore.getState();
       if (ui.previewMediaId === id) ui.setPreviewMedia(null);
@@ -162,6 +172,8 @@ export const useMediaStore = create<MediaState>()((set, get) => {
 
     restoreFromRecords: (records) => {
       get().items.forEach((m) => URL.revokeObjectURL(m.url));
+      blobs.clear();
+      records.forEach((r) => blobs.set(r.id, r.blob));
       set({
         items: records.map((r) => ({
           ...r.meta,
@@ -178,6 +190,7 @@ export const useMediaStore = create<MediaState>()((set, get) => {
         releaseFilmstrip(m.id);
         releaseClipWaveform(m.id);
       });
+      blobs.clear();
       set({ items: [] });
     },
 
@@ -186,6 +199,7 @@ export const useMediaStore = create<MediaState>()((set, get) => {
     relink: (id, blob) => {
       const old = get().getById(id);
       if (!old) return;
+      blobs.set(id, blob);
       patch(id, { url: URL.createObjectURL(blob) });
       URL.revokeObjectURL(old.url);
     },

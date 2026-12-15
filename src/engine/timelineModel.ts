@@ -99,6 +99,20 @@ export function sequenceDuration(doc: Pick<ProjectDocument, 'clips'>): number {
   return end;
 }
 
+/** The longest stretch between 0 and the end of the timeline where no clip plays. */
+export function longestEmptyGap(doc: Pick<ProjectDocument, 'clips'>): { start: number; length: number } {
+  const spans = Object.values(doc.clips)
+    .map((c) => [c.start, clipEnd(c)] as const)
+    .sort((a, b) => a[0] - b[0]);
+  let best = { start: 0, length: 0 };
+  let covered = 0;
+  for (const [s, e] of spans) {
+    if (s - covered > best.length) best = { start: covered, length: s - covered };
+    covered = Math.max(covered, e);
+  }
+  return best;
+}
+
 /** Snaps `time` to the closest candidate within `threshold` seconds. */
 export function snapTime(time: number, candidates: number[], threshold: number): { time: number; snapped: boolean } {
   let best = time;
