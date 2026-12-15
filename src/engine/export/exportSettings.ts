@@ -11,6 +11,28 @@ export const EXPORT_RESOLUTIONS: { value: ExportResolution; label: string; short
 
 export const EXPORT_FRAME_RATES: FrameRate[] = [24, 25, 30, 50, 60];
 
+/**
+ * Longest export the browser can hold: the audio mix alone needs ~1.4 GB per hour and the
+ * finished MP4 is kept in memory too, so longer timelines run out of memory.
+ */
+export const MAX_EXPORT_SECONDS = 60 * 60;
+
+/** Why a timeline is too long to export, or null. */
+export function exportTooLongMessage(duration: number, gap: { start: number; length: number }): string | null {
+  if (duration <= MAX_EXPORT_SECONDS) return null;
+  const fmt = (s: number) => {
+    const t = Math.round(s);
+    const h = Math.floor(t / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    return h ? `${h} h ${m} min` : `${m} min`;
+  };
+  let msg = `The video is ${fmt(duration)} long. Exports longer than 60 minutes need more memory than a browser allows – split the project into parts under an hour and export each one.`;
+  if (gap.length >= 60) {
+    msg += ` Note: the timeline has ${fmt(gap.length)} of empty space starting at ${fmt(gap.start)} – a clip may have been moved far to the right by mistake.`;
+  }
+  return msg;
+}
+
 export const AUDIO_BITRATES = [96_000, 128_000, 160_000, 192_000, 256_000, 320_000];
 
 export const VIDEO_CODEC_LABEL: Record<ExportVideoCodec, string> = { avc: 'H.264 (AVC)', hevc: 'H.265 (HEVC)' };
