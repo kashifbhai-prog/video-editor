@@ -90,6 +90,15 @@ const yieldToUi = () =>
 /** Chromium closes codecs that sat idle for a while ("Codec reclaimed due to inactivity"). */
 const isCodecReclaimed = (err: unknown) => err instanceof DOMException && err.name === 'QuotaExceededError' && /reclaimed/i.test(err.message);
 
+/** 83.4 → "1:23". */
+const formatClock = (s: number) => {
+  const t = Math.max(0, Math.floor(s));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+};
+
 /** Seconds of audio handed to the encoder per step, interleaved with the video frames. */
 const AUDIO_SLICE_SECONDS = 1;
 
@@ -121,13 +130,17 @@ class ClipFrames {
   private pos = 0;
   /** Decoder restarts after the browser reclaimed it (bounded, so a real failure still surfaces). */
   private restarts = 0;
+  /** Switched to the software decoder after the default (usually hardware) one failed. */
+  private software = false;
   constructor(
     /** Creates a fresh decoder (sink) – the first time, and again if the browser reclaims it. */
-    private readonly openSink: () => VideoSampleSink,
+    private readonly openSink: (software: boolean) => VideoSampleSink,
     private readonly frameIndices: number[],
     private readonly timestamps: number[],
     /** Colour space matching the preview (null = keep the decoder's tag). */
     private readonly colorSpace: VideoColorSpaceInit | null,
+    /** For the error message: the clip's file name and codec. */
+    private readonly source: { name: string; codec: string },
   ) {}
   /** Last output frame this clip is shown in. */
   get lastFrame() {
@@ -135,7 +148,7 @@ class ClipFrames {
   }
   /** Decoder iterator for the frames still to come (opened lazily, only when the clip is reached). */
   private iterator() {
-    this.iter ??= this.openSink().samplesAtTimestamps(this.timestamps.slice(this.pos));
+    this.iter ??= this.openSink(this.software).samplesAtTimestamps(this.timestamps.slice(this.pos));
     return this.iter;
   }
   private async next() {
@@ -143,14 +156,30 @@ class ClipFrames {
       try {
         return await this.iterator().next();
       } catch (err) {
-        if (!isCodecReclaimed(err) || this.restarts >= 5) throw err;
-        // The decoder sat idle (e.g. while other clips played) and the browser took it
-        // back. Nothing is lost: open a new one from the frame we still need.
-        this.restarts++;
+        if (isCodecReclaimed(err) && this.restarts < 5) {
+          // The decoder sat idle (e.g. while other clips played) and the browser took it
+          // back. Nothing is lost: open a new one from the frame we still need.
+          this.restarts++;
+        } else if (!isCodecReclaimed(err) && !this.software) {
+          // Hardware decoders fail on some files (and with some GPU drivers) that the
+          // software decoder reads fine: retry once from the frame we still need.
+          this.software = true;
+        } else {
+          throw this.decodeError(err);
+        }
         void this.iter?.return(undefined).catch(() => undefined);
         this.iter = null;
       }
     }
+  }
+  /** A message that names the clip, the codec and where in the file it failed. */
+  private decodeError(err: unknown): ExportError {
+    const msg = err instanceof Error ? err.message : String(err);
+    const at = formatClock(this.timestamps[Math.min(this.pos, this.timestamps.length - 1)] ?? 0);
+    // The file name stays in quotes: analytics strips quoted text, so only the codec is recorded.
+    return new ExportError(
+      `Decoding error (${this.source.codec}) at ${at} of "${this.source.name}". The file may be damaged or use a format this browser cannot decode. Re-save it as MP4 (H.264) and import it again. (${msg})`,
+    );
   }
   /** Frame for output frame `n` (call with increasing n). */
   async at(n: number): Promise<DecodedFrame | null> {
@@ -260,8 +289,19 @@ export async function runExport(opts: {
       }
       if (idx.length) {
         // Match the preview's colour conversion (calibrated once per source file).
-        if (!colorFix.has(media.id)) colorFix.set(media.id, await matchPreviewColorSpace(media.url, new VideoSampleSink(track), media.duration ?? 1));
-        clipFrames.set(it.clip.id, new ClipFrames(() => new VideoSampleSink(track), idx, ts, colorFix.get(media.id) ?? null));
+        // Optional: a file whose sample frame can't be decoded is exported without calibration.
+        if (!colorFix.has(media.id)) colorFix.set(media.id, await matchPreviewColorSpace(media.url, new VideoSampleSink(track), media.duration ?? 1).catch(() => null));
+        const codec = (await track.getCodecParameterString().catch(() => null)) ?? track.codec ?? 'unknown codec';
+        clipFrames.set(
+          it.clip.id,
+          new ClipFrames(
+            (software) => new VideoSampleSink(track, software ? { hardwareAcceleration: 'prefer-software' } : undefined),
+            idx,
+            ts,
+            colorFix.get(media.id) ?? null,
+            { name: media.name, codec },
+          ),
+        );
       }
       report('prepare', (i + 1) / Math.max(1, videoItems.length));
     }
@@ -392,7 +432,10 @@ export async function runExport(opts: {
 
     // ---- 5. Verify -----------------------------------------------------------------
     report('verify', 0);
-    const verified = await verifyOutput(blob);
+    const verified = await verifyOutput(blob).catch((e) => {
+      if (e instanceof ExportError) throw e;
+      throw new ExportError(`Verification failed: the exported file could not be read back (${e instanceof Error ? e.message : e}). Try again, or choose a lower resolution.`);
+    });
     if (Math.abs(verified.width - width) > 1 || Math.abs(verified.height - height) > 1) {
       throw new ExportError(`Verification failed: output is ${verified.width}×${verified.height}, expected ${width}×${height}.`);
     }
@@ -433,12 +476,18 @@ export async function verifyOutput(blob: Blob) {
     if (!vt) throw new ExportError('Verification failed: the output has no video track.');
     const at = await input.getPrimaryAudioTrack();
     const duration = await input.computeDuration();
-    const sink = new VideoSampleSink(vt);
-    const first = await sink.getSample(0);
-    const last = await sink.getSample(Math.max(0, duration - 0.001));
-    if (!first || !last) throw new ExportError('Verification failed: frames of the output could not be decoded.');
-    first.close();
-    last.close();
+    const readEnds = async (software: boolean) => {
+      const sink = new VideoSampleSink(vt, software ? { hardwareAcceleration: 'prefer-software' } : undefined);
+      const first = await sink.getSample(0);
+      const last = await sink.getSample(Math.max(0, duration - 0.001));
+      const ok = !!first && !!last;
+      first?.close();
+      last?.close();
+      return ok;
+    };
+    // A failing hardware decoder (some GPU drivers) says nothing about the file: retry in software.
+    const ok = await readEnds(false).catch(() => readEnds(true));
+    if (!ok) throw new ExportError('Verification failed: frames of the output could not be decoded.');
     return {
       duration,
       width: vt.displayWidth,
