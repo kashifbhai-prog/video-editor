@@ -40,8 +40,11 @@ interface MediaState {
    */
   missing: PersistedMediaMeta[];
 
-  /** `ids` imports a file under a given media id (a located missing file), so its clips reconnect. */
-  importFiles: (files: File[] | FileList, opts?: { ids?: Map<File, string> }) => Promise<void>;
+  /**
+   * `ids` imports a file under a given media id (a located missing file), so its clips reconnect.
+   * `quiet` skips the "Imported N files" message (the caller reports the result itself).
+   */
+  importFiles: (files: File[] | FileList, opts?: { ids?: Map<File, string>; quiet?: boolean }) => Promise<void>;
   setMissing: (missing: PersistedMediaMeta[]) => void;
   removeMedia: (id: string) => void;
   restoreFromRecords: (records: StoredMediaRecord[]) => void;
@@ -145,7 +148,7 @@ export const useMediaStore = create<MediaState>()((set, get) => {
       });
       await Promise.all(workers);
 
-      if (ok > 0) notify(`Imported ${ok} file${ok === 1 ? '' : 's'}.`, 'success');
+      if (ok > 0 && !opts?.quiet) notify(`Imported ${ok} file${ok === 1 ? '' : 's'}.`, 'success');
       if (ok > 0) track('media_import', { files: ok });
 
       // Auto-preview the first imported item, but only while the timeline is

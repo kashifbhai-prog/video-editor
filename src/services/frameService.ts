@@ -23,7 +23,10 @@ function downloadBlob(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Saves the frame at the playhead: the timeline (project resolution) or the previewed library item. */
+/**
+ * Saves the frame at the playhead – the timeline (project resolution) or the previewed library
+ * item – as a downloaded PNG, and adds it to the Media panel.
+ */
 export async function saveCurrentFrame() {
   if (useFrameSaving.getState().saving) return;
   const ui = useUiStore.getState();
@@ -39,8 +42,11 @@ export async function saveCurrentFrame() {
     const shot = source ? await still.renderSourceFrame(source, time) : await still.renderTimelineFrame(doc, items, time);
     const base = (source ? source.name.replace(/\.[^.]+$/, '') : doc.name).replace(/[^\w\- ]+/g, '').trim() || 'frame';
     const stamp = source?.kind === 'image' ? '' : ` ${formatTimecode(time, fps).replace(/:/g, '-')}`;
-    downloadBlob(shot.blob, `${base}${stamp}.png`);
-    ui.notify(`Frame saved as PNG (${shot.width}×${shot.height}).`, 'success');
+    const fileName = `${base}${stamp}.png`;
+    downloadBlob(shot.blob, fileName);
+    // Also into the Media panel, ready to drag onto the timeline.
+    await useMediaStore.getState().importFiles([new File([shot.blob], fileName, { type: 'image/png' })], { quiet: true });
+    ui.notify(`Frame saved as PNG (${shot.width}×${shot.height}) and added to the Media panel.`, 'success');
     track('frame_saved', { from: source ? 'source' : 'timeline', resolution: `${Math.min(shot.width, shot.height)}p` });
   } catch (err) {
     ui.notify(`Could not save the frame: ${err instanceof Error ? err.message : String(err)}`, 'error');
