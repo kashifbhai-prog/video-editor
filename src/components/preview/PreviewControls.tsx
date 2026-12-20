@@ -1,4 +1,4 @@
-import { Maximize, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, Volume1, Volume2, VolumeX } from 'lucide-react';
+import { Camera, Loader2, Maximize, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, Volume1, Volume2, VolumeX } from 'lucide-react';
 import { usePlaybackStore } from '../../store/playbackStore';
 import { useProjectStore } from '../../store/projectStore';
 import { useUiStore } from '../../store/uiStore';
@@ -6,6 +6,7 @@ import { previewEngine } from '../../engine/previewEngine';
 import { ASPECT_RATIOS } from '../../utils/canvas';
 import { formatTimecode } from '../../utils/format';
 import { togglePreviewFullscreen } from '../../utils/fullscreen';
+import { saveCurrentFrame, useFrameSaving } from '../../services/frameService';
 import type { PreviewQuality } from '../../types';
 import { IconButton } from '../controls/IconButton';
 import { Select } from '../controls/Select';
@@ -67,6 +68,23 @@ function CurrentTime({ fps }: { fps: number }) {
   return <span className="text-accent">{formatTimecode(currentTime, fps)}</span>;
 }
 
+/** Downloads the frame in the player as a full-quality PNG (like the export renders it). */
+function SaveFrameButton() {
+  const saving = useFrameSaving((s) => s.saving);
+  const hasTimeline = usePlaybackStore((s) => s.duration > 0);
+  const hasSource = useUiStore((s) => s.previewMode === 'source' && !!s.previewMediaId);
+  return (
+    <IconButton
+      icon={saving ? Loader2 : Camera}
+      label={saving ? 'Saving frame…' : 'Save frame as image (PNG)'}
+      tooltipSide="top"
+      disabled={saving || (!hasTimeline && !hasSource)}
+      onClick={() => void saveCurrentFrame()}
+      data-testid="save-frame"
+    />
+  );
+}
+
 export function PreviewControls() {
   const isPlaying = usePlaybackStore((s) => s.isPlaying);
   const duration = usePlaybackStore((s) => s.duration);
@@ -122,6 +140,7 @@ export function PreviewControls() {
           <Tooltip label="Preview quality" side="top">
             <Select compact ariaLabel="Preview quality" value={quality} options={QUALITY_OPTIONS} onChange={setQuality} className="w-[92px]" />
           </Tooltip>
+          <SaveFrameButton />
           <IconButton icon={Maximize} label="Fullscreen preview" shortcut="F" tooltipSide="top" onClick={togglePreviewFullscreen} />
         </div>
       </div>
