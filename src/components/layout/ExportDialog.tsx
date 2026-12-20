@@ -213,7 +213,7 @@ function SettingsView() {
         </Warn>
       )}
       {tooLong && <Warn>{tooLong}</Warn>}
-      {missing > 0 && <Warn>{missing} clip(s) have missing media and must be removed or re-imported before exporting.</Warn>}
+      {missing > 0 && <Warn>{missing} clip(s) have missing media and must be removed, or their files located (Media panel › Locate files), before exporting.</Warn>}
       {Object.values(doc.clips).some((c) => c.reversed) && (
         <p className="text-[11px] text-fg-subtle">Reversed clips are exported silent (as in the preview); their picture is rendered backwards.</p>
       )}
@@ -222,7 +222,7 @@ function SettingsView() {
         <FileJson size={18} className="mt-0.5 shrink-0 text-accent" />
         <div className="flex-1">
           <div className="text-[12px] font-medium">Project file (.json)</div>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-fg-subtle">Settings, tracks and media list – for backups and inspection.</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-fg-subtle">Your timeline, settings and media list (not the media files) – a backup you can open again with Open in the top bar.</p>
         </div>
         <Button
           onClick={() => {

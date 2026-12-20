@@ -300,6 +300,11 @@ export interface SavedProject {
   mediaIds: string[];
   /** Last used export settings (Phase 4). */
   exportSettings?: ExportSettings;
+  /**
+   * Media the timeline uses whose files aren't in this browser (a project opened from a
+   * project file), kept so the user can still locate the files after a reload.
+   */
+  missingMedia?: PersistedMediaMeta[];
 }
 
 // ---- Audio (Phase 4) --------------------------------------------------------------

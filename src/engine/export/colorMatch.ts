@@ -1,4 +1,5 @@
 import type { VideoSampleSink } from 'mediabunny';
+import { drawOriented } from './orient';
 
 // ---------------------------------------------------------------------------
 // Colour-space matching between the preview and the export.
@@ -46,10 +47,11 @@ export async function retagFrame(frame: VideoFrame, colorSpace: VideoColorSpaceI
   });
 }
 
-function pixels(src: CanvasImageSource): Uint8ClampedArray {
+/** Pixels of `src` scaled to W×H; a decoded frame is turned upright first, like <video> shows it. */
+function pixels(src: CanvasImageSource, orient: { rotation: number; flip: boolean } = { rotation: 0, flip: false }): Uint8ClampedArray {
   const c = new OffscreenCanvas(W, H);
   const g = c.getContext('2d', { willReadFrequently: true })!;
-  g.drawImage(src, 0, 0, W, H);
+  drawOriented(g, src, orient.rotation, orient.flip, W, H);
   return g.getImageData(0, 0, W, H).data;
 }
 
@@ -89,10 +91,10 @@ export async function matchPreviewColorSpace(url: string, sink: VideoSampleSink,
     const frame = sample.toVideoFrame();
     try {
       let best: VideoColorSpaceInit | null = null;
-      let bestScore = diff(ref, pixels(frame));
+      let bestScore = diff(ref, pixels(frame, sample));
       for (const cs of CANDIDATES.slice(1) as VideoColorSpaceInit[]) {
         const f = await retagFrame(frame, cs);
-        const score = diff(ref, pixels(f));
+        const score = diff(ref, pixels(f, sample));
         f.close();
         // Require a clear improvement so uniform frames don't flip the choice.
         if (score < bestScore - 0.5) {

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useExportStore } from '../../services/exportService';
-import { CircleHelp, Download, FilePlus2, MessageSquareText, PanelRight, Redo2, Save, Settings, Undo2 } from 'lucide-react';
+import { CircleHelp, Download, FilePlus2, FolderOpen, MessageSquareText, PanelRight, Redo2, Save, Settings, Undo2 } from 'lucide-react';
 import { selectCanRedo, selectCanUndo, useProjectStore } from '../../store/projectStore';
 import { useUiStore } from '../../store/uiStore';
 import { useMediaStore } from '../../store/mediaStore';
-import { saveProject } from '../../services/projectService';
+import { requestOpenProject, saveProject } from '../../services/projectService';
+import { openFilePicker } from '../../utils/filePicker';
 import { formatRelativeTime } from '../../utils/format';
 import { IconButton } from '../controls/IconButton';
 import { Tooltip } from '../controls/Tooltip';
@@ -80,6 +81,18 @@ export function TopBar() {
           >
             <FilePlus2 size={14} strokeWidth={2} />
             <span className="hidden lg:inline">New project</span>
+          </button>
+        </Tooltip>
+        <Tooltip label="Open a project file (.json) downloaded from Export › Project file">
+          <button
+            type="button"
+            onClick={() => void openFilePicker('.json,application/json', false).then((f) => f[0] && requestOpenProject(f[0]))}
+            aria-label="Open project"
+            data-testid="open-project"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-[12px] font-medium text-fg transition-colors hover:bg-hover"
+          >
+            <FolderOpen size={14} strokeWidth={2} />
+            <span className="hidden lg:inline">Open</span>
           </button>
         </Tooltip>
       </div>

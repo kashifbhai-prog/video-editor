@@ -1,6 +1,7 @@
 import { useState, type DragEvent, type ReactNode } from 'react';
 import { Upload } from 'lucide-react';
 import { useMediaStore } from '../../store/mediaStore';
+import { importDroppedFiles } from '../../services/projectService';
 import { openFilePicker } from '../../utils/filePicker';
 import { cn } from '../../utils/cn';
 
@@ -18,7 +19,6 @@ export function MediaDropTarget({
   className?: string;
   accept?: string;
 }) {
-  const importFiles = useMediaStore((s) => s.importFiles);
   const [depth, setDepth] = useState(0);
 
   return (
@@ -42,7 +42,7 @@ export function MediaDropTarget({
         if (!hasFiles(e)) return;
         e.preventDefault();
         setDepth(0);
-        void importFiles(e.dataTransfer.files);
+        void importDroppedFiles(e.dataTransfer.files);
       }}
       data-accept={accept}
     >

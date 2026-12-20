@@ -33,8 +33,16 @@ export const mediaBlob = (id: string): Blob | undefined => blobs.get(id);
 interface MediaState {
   items: MediaItem[];
   importing: number;
+  /**
+   * Media of an opened project file whose files aren't in this browser yet. Their clips show
+   * "Media missing" until the user locates the files (imported again under the same id). Entries
+   * stay listed here; missingMedia() leaves out the ones the library has again.
+   */
+  missing: PersistedMediaMeta[];
 
-  importFiles: (files: File[] | FileList) => Promise<void>;
+  /** `ids` imports a file under a given media id (a located missing file), so its clips reconnect. */
+  importFiles: (files: File[] | FileList, opts?: { ids?: Map<File, string> }) => Promise<void>;
+  setMissing: (missing: PersistedMediaMeta[]) => void;
   removeMedia: (id: string) => void;
   restoreFromRecords: (records: StoredMediaRecord[]) => void;
   clearAll: () => void;
@@ -50,8 +58,9 @@ export const useMediaStore = create<MediaState>()((set, get) => {
   return {
     items: [],
     importing: 0,
+    missing: [],
 
-    importFiles: async (fileList) => {
+    importFiles: async (fileList, opts) => {
       const files = Array.from(fileList);
       const { notify } = useUiStore.getState();
       if (!files.length) return;
@@ -68,7 +77,7 @@ export const useMediaStore = create<MediaState>()((set, get) => {
         accepted.push({
           file,
           item: {
-            id: createId('med'),
+            id: opts?.ids?.get(file) ?? createId('med'),
             name: file.name,
             kind: result.kind,
             mimeType: file.type || 'application/octet-stream',
@@ -191,8 +200,10 @@ export const useMediaStore = create<MediaState>()((set, get) => {
         releaseClipWaveform(m.id);
       });
       blobs.clear();
-      set({ items: [] });
+      set({ items: [], missing: [] });
     },
+
+    setMissing: (missing) => set({ missing }),
 
     getById: (id) => get().items.find((m) => m.id === id),
 
