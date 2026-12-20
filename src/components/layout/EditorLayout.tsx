@@ -9,6 +9,7 @@ import { TimelineResizeHandle } from './ResizeHandle';
 import { Toaster } from '../controls/Toaster';
 import { SettingsDialog } from './SettingsDialog';
 import { FeedbackDialog } from './FeedbackDialog';
+import { OpenProjectDialog } from './OpenProjectDialog';
 import { NewProjectDialog } from './NewProjectDialog';
 import { ExportDialog } from './ExportDialog';
 import { MobileNotice } from './MobileNotice';
@@ -37,6 +38,7 @@ export function EditorLayout() {
       {dialog === 'export' && <ExportDialog />}
       {dialog === 'feedback' && <FeedbackDialog />}
       {dialog === 'newProject' && <NewProjectDialog />}
+      {dialog === 'openProject' && <OpenProjectDialog />}
       <MobileNotice />
       <Toaster />
     </div>
