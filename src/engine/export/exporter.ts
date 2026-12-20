@@ -21,6 +21,7 @@ import { longestEmptyGap } from '../timelineModel';
 import { mediaBlob } from '../../store/mediaStore';
 import { fitAudioBitrate } from './capabilities';
 import { matchPreviewColorSpace, retagFrame } from './colorMatch';
+import { FrameOrienter } from './orient';
 import { matteEngine } from '../ai/matte';
 
 // ---------------------------------------------------------------------------
@@ -132,6 +133,7 @@ class ClipFrames {
   private restarts = 0;
   /** Switched to the software decoder after the default (usually hardware) one failed. */
   private software = false;
+  private readonly orienter = new FrameOrienter();
   constructor(
     /** Creates a fresh decoder (sink) – the first time, and again if the browser reclaims it. */
     private readonly openSink: (software: boolean) => VideoSampleSink,
@@ -193,14 +195,18 @@ class ClipFrames {
     }
     if (advanced && this.current) {
       const s = this.current;
+      let source: VideoFrame | OffscreenCanvas;
       if (this.colorSpace) {
         const vf = s.toVideoFrame();
         this.retagged = await retagFrame(vf, this.colorSpace);
         vf.close();
-        this.frame = { source: this.retagged, width: s.displayWidth, height: s.displayHeight, ts: s.timestamp };
+        source = this.retagged;
       } else {
-        this.frame = { source: s.toCanvasImageSource(), width: s.displayWidth, height: s.displayHeight, ts: s.timestamp };
+        source = s.toCanvasImageSource();
       }
+      // Frames come out as stored; a phone video tagged as rotated is turned upright, as in the preview.
+      if (s.rotation || s.flip) source = this.orienter.draw(source, s.rotation, s.flip, s.displayWidth, s.displayHeight);
+      this.frame = { source, width: s.displayWidth, height: s.displayHeight, ts: s.timestamp };
     }
     return this.current ? this.frame : null;
   }
