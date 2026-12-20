@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { LayoutGrid, List, Plus, Search, X } from 'lucide-react';
 import { useMediaStore } from '../../store/mediaStore';
 import { useUiStore } from '../../store/uiStore';
+import { useProjectStore } from '../../store/projectStore';
 import type { MediaFilter, MediaItem, MediaKind } from '../../types';
 import { openFilePicker } from '../../utils/filePicker';
 import { cn } from '../../utils/cn';
@@ -43,6 +44,14 @@ export function MediaLibrary({ lockedKind, title = 'Media', accept, emptyHint }:
   const setPreviewMedia = useUiStore((s) => s.setPreviewMedia);
 
   const filter: MediaFilter = lockedKind ?? filterState;
+
+  // How many timeline clips use each media item (for the "on the timeline" badge).
+  const clips = useProjectStore((s) => s.document.clips);
+  const usedCounts = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const c of Object.values(clips)) if (c.mediaId) n.set(c.mediaId, (n.get(c.mediaId) ?? 0) + 1);
+    return n;
+  }, [clips]);
 
   const counts = useMemo(() => {
     const c: Record<MediaFilter, number> = { all: items.length, video: 0, image: 0, audio: 0 };
@@ -169,6 +178,7 @@ export function MediaLibrary({ lockedKind, title = 'Media', accept, emptyHint }:
                     mode={viewMode}
                     selected={selection.kind === 'media' && selection.id === item.id}
                     previewing={previewMediaId === item.id}
+                    usedCount={usedCounts.get(item.id) ?? 0}
                     onSelect={onSelect}
                     onRemove={onRemove}
                   />

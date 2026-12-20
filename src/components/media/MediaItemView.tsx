@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { AlertCircle, Film, Image as ImageIcon, Loader2, Music, Plus, Trash2, HardDriveDownload } from 'lucide-react';
+import { AlertCircle, Check, Film, Image as ImageIcon, Loader2, Music, Plus, Trash2, HardDriveDownload } from 'lucide-react';
 import type { MediaItem, MediaKind } from '../../types';
 import { addMediaToTimeline } from '../../services/editingService';
 import { MEDIA_DRAG_MIME, setDraggedMedia } from '../timeline/dragStore';
@@ -81,6 +81,8 @@ interface MediaItemViewProps {
   mode: 'grid' | 'list';
   selected: boolean;
   previewing: boolean;
+  /** Number of timeline clips that use this media (0 = not on the timeline). */
+  usedCount: number;
   onSelect: (item: MediaItem) => void;
   onRemove: (item: MediaItem) => void;
 }
@@ -90,9 +92,11 @@ export const MediaItemView = memo(function MediaItemView({
   mode,
   selected,
   previewing,
+  usedCount,
   onSelect,
   onRemove,
 }: MediaItemViewProps) {
+  const usedLabel = usedCount ? `On the timeline (${usedCount} clip${usedCount === 1 ? '' : 's'})` : '';
   const Icon = KIND_ICON[item.kind];
   const meta =
     item.status === 'error'
@@ -149,7 +153,7 @@ export const MediaItemView = memo(function MediaItemView({
       }
     : {};
 
-  const title = `${item.name}\n${item.kind.toUpperCase()} · ${formatBytes(item.size)}${item.error ? `\n${item.error}` : ''}${ready ? '\nDrag onto the timeline or click + to add' : ''}`;
+  const title = `${item.name}\n${item.kind.toUpperCase()} · ${formatBytes(item.size)}${item.error ? `\n${item.error}` : ''}${usedLabel ? `\n${usedLabel}` : ''}${ready ? '\nDrag onto the timeline or click + to add' : ''}`;
 
   if (mode === 'list') {
     return (
@@ -174,6 +178,12 @@ export const MediaItemView = memo(function MediaItemView({
             <span>{meta}</span>
             <span>·</span>
             <span>{formatBytes(item.size)}</span>
+            {usedCount > 0 && (
+              <span className="flex items-center gap-0.5 font-medium text-success" aria-label={usedLabel} data-testid="media-used">
+                <Check size={10} strokeWidth={3} />
+                On timeline{usedCount > 1 ? ` ×${usedCount}` : ''}
+              </span>
+            )}
             {!item.persisted && item.status === 'ready' && (
               <Tooltip label="Not stored locally – won't be restored after reload">
                 <HardDriveDownload size={10} className="text-warning" />
@@ -211,8 +221,21 @@ export const MediaItemView = memo(function MediaItemView({
         <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 py-px font-mono text-[10px] text-white/90">
           {meta}
         </span>
-        <span className="absolute bottom-1 left-1 rounded bg-black/60 p-0.5 text-white/80">
-          <Icon size={10} />
+        <span className="absolute bottom-1 left-1 flex items-center gap-1">
+          <span className="rounded bg-black/60 p-0.5 text-white/80">
+            <Icon size={10} />
+          </span>
+          {usedCount > 0 && (
+            // Shows at a glance which library items are already used in the edit.
+            <span
+              className="flex h-[16px] items-center gap-px rounded bg-success px-1 text-[10px] font-semibold leading-none text-white shadow"
+              aria-label={usedLabel}
+              data-testid="media-used"
+            >
+              <Check size={10} strokeWidth={3} />
+              {usedCount > 1 && usedCount}
+            </span>
+          )}
         </span>
         <div className="absolute right-1 top-1 flex gap-1">
           {addBtn}
