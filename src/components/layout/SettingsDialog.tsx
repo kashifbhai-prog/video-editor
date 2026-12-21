@@ -6,9 +6,10 @@ import { Button } from '../controls/Button';
 import { Select } from '../controls/Select';
 
 const AUTOSAVE_OPTIONS: { value: AutosaveInterval; label: string }[] = [
-  { value: 0, label: 'Off' },
+  { value: 2, label: 'After every change' },
   { value: 60, label: 'Every minute' },
   { value: 300, label: 'Every 5 minutes' },
+  { value: 0, label: 'Off (save by hand)' },
 ];
 
 export function SettingsDialog() {
@@ -24,7 +25,7 @@ export function SettingsDialog() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <div className="text-[12px]">Autosave</div>
-              <div className="text-[11px] text-fg-subtle">Saves project metadata and media references in this browser.</div>
+              <div className="text-[11px] text-fg-subtle">Saves your timeline in this browser automatically – also when you close or leave the tab. Imported media is always stored.</div>
             </div>
             <Select ariaLabel="Autosave interval" value={autosave} options={AUTOSAVE_OPTIONS} onChange={setAutosave} className="w-40" />
           </div>

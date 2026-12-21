@@ -7,7 +7,7 @@ import { useUiStore } from '../../store/uiStore';
 // the editor stays usable; each kind runs at most once at a time.
 // ---------------------------------------------------------------------------
 
-export type AiJobKind = 'captions' | 'silence' | 'enhance' | 'scenes' | 'background' | 'summary';
+export type AiJobKind = 'captions' | 'silence' | 'enhance' | 'scenes' | 'background' | 'summary' | 'ducking';
 
 export interface AiJob {
   id: number;

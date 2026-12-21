@@ -1,5 +1,9 @@
 import { useEffect } from 'react';
 import { useUiStore } from '../store/uiStore';
+import { PLAYER_MIN } from '../components/layout/ResizeHandle';
+
+/** Left icon rail + the two splitters. */
+const FIXED_CHROME = 62;
 
 const PROPERTIES_BREAKPOINT = 1180;
 const LIBRARY_BREAKPOINT = 860;
@@ -17,6 +21,13 @@ export function useResponsivePanels() {
       if (crossedUp(PROPERTIES_BREAKPOINT)) ui.setPropertiesOpen(true);
       if (crossedDown(LIBRARY_BREAKPOINT)) ui.setLibraryOpen(false);
       if (crossedUp(LIBRARY_BREAKPOINT)) ui.setLibraryOpen(true);
+      // Dragged panel widths that no longer leave the player room: back to the even split.
+      const s = useUiStore.getState();
+      const used = (s.libraryOpen ? (s.libraryWidth ?? 0) : 0) + (s.propertiesOpen ? (s.propertiesWidth ?? 0) : 0);
+      if (used && used > w - FIXED_CHROME - PLAYER_MIN) {
+        s.setPanelWidth('library', null);
+        s.setPanelWidth('properties', null);
+      }
       // Keep the timeline within bounds when the window shrinks.
       ui.setTimelineHeight(ui.timelineHeight);
       lastWidth = w;

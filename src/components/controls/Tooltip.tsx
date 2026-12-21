@@ -68,7 +68,7 @@ export function Tooltip({ label, shortcut, side = 'bottom', children, disabled }
         createPortal(
           <div
             role="tooltip"
-            className="pointer-events-none fixed z-[100] flex items-center gap-2 whitespace-nowrap rounded-md border border-line-strong bg-[#0b0c0e] px-2 py-1 text-[11px] text-fg shadow-lg shadow-black/40"
+            className="pointer-events-none fixed z-[100] flex items-center gap-2 whitespace-nowrap rounded-md border border-line-strong bg-[#0b0c0e] px-2 py-1 text-[11px] text-[#e6e7ea] shadow-lg shadow-black/40"
             style={{ left: pos.x, top: pos.y, transform: TRANSFORM[side] }}
           >
             {label}

@@ -6,6 +6,7 @@ import { EffectsPanel } from '../library/EffectsPanel';
 import { TransitionsPanel } from '../library/TransitionsPanel';
 import { FiltersPanel } from '../library/FiltersPanel';
 import { VoiceRecorder } from '../library/VoiceRecorder';
+import { FreeMusicSearch } from '../library/FreeMusicSearch';
 import { lazy, Suspense } from 'react';
 
 // AI panels load on first open (keeps the editor's startup bundle small).
@@ -18,13 +19,20 @@ const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,.weba';
 /** Content panel next to the sidebar rail; switches on the active section. */
 export function SectionPanel() {
   const section = useUiStore((s) => s.activeSection);
+  const width = useUiStore((s) => s.libraryWidth);
 
   return (
-    <aside aria-label={`${section} panel`} className="flex h-full min-w-0 flex-1 basis-0 flex-col border-r border-line bg-panel">
+    <aside
+      aria-label={`${section} panel`}
+      data-panel="library"
+      style={width ? { flex: `0 0 ${width}px` } : undefined}
+      className="flex h-full min-w-0 flex-1 basis-0 flex-col bg-panel"
+    >
       {section === 'media' && <MediaLibrary />}
       {section === 'audio' && (
         <div className="flex h-full min-h-0 flex-col">
           <VoiceRecorder />
+          <FreeMusicSearch />
           <div className="min-h-0 flex-1">
             <MediaLibrary
               lockedKind="audio"

@@ -32,6 +32,65 @@
   --color-danger: #f0525f;
   --color-success: #2fbf71;
   --color-warning: #f2a93b;
+
+  /* Small chrome details (themed below) */
+  --color-scroll: #3a3b42;
+  --color-field-hover: #44454d;
+  --color-range-track: #3a3b42;
+  --color-timeline: #121316;
+  --color-stripe: rgb(255 255 255 / 0.025);
+  --color-stage-edge: rgb(255 255 255 / 0.1);
+  /* Around the player canvas: lighter than the (usually black) canvas, so its edges show. */
+  --color-stage: #1f2026;
+}
+
+/*
+ * Light theme: the same tokens with light values. Toggled from the top bar
+ * (data-theme on <html>, set before the first paint – see editor/index.html).
+ * The player canvas, media thumbnails and timeline clips keep their own colours:
+ * pictures are judged against a dark frame in every editor.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-app: #e9ebef;
+  --color-panel: #ffffff;
+  --color-panel-2: #f4f5f7;
+  --color-panel-3: #e9ebef;
+  --color-hover: #e4e6eb;
+  --color-line: #e1e3e8;
+  --color-line-strong: #cdd0d7;
+
+  --color-fg: #1a1b1f;
+  --color-fg-muted: #555863;
+  --color-fg-subtle: #7d808b;
+
+  --color-accent: #5566f0;
+  --color-accent-hover: #4253e3;
+  --color-accent-soft: rgb(85 102 240 / 0.12);
+
+  --color-danger: #d93a48;
+  --color-success: #1f9a5a;
+  --color-warning: #c27c0e;
+
+  --color-scroll: #c3c6ce;
+  --color-field-hover: #b3b7c0;
+  --color-range-track: #d3d6dc;
+  --color-timeline: #f1f2f5;
+  --color-stripe: rgb(0 0 0 / 0.035);
+  --color-stage-edge: rgb(0 0 0 / 0.12);
+  --color-stage: #dcdfe5;
+}
+:root {
+  color-scheme: dark;
+}
+/* Fullscreen player: black around the picture, like any video player. */
+#preview-stage:fullscreen .bg-stage {
+  background: #000;
+}
+/* The logo is white-on-black: inverted (hues kept) and multiplied, it sits on the light top bar. */
+:root[data-theme='light'] .brand-logo {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: multiply;
 }
 
 @layer base {
@@ -59,6 +118,13 @@
   button:disabled {
     cursor: default;
   }
+  /* Search fields have their own clear (×) button: hide the browser's built-in one. */
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
   :focus-visible {
     outline: 1.5px solid var(--color-accent);
     outline-offset: 1px;
@@ -69,14 +135,14 @@
   /* Thin, dark scrollbars like desktop NLEs */
   .scroll-thin {
     scrollbar-width: thin;
-    scrollbar-color: #3a3b42 transparent;
+    scrollbar-color: var(--color-scroll) transparent;
   }
   .scroll-thin::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   .scroll-thin::-webkit-scrollbar-thumb {
-    background: #3a3b42;
+    background: var(--color-scroll);
     border-radius: 8px;
     border: 2px solid transparent;
     background-clip: padding-box;
@@ -98,7 +164,7 @@
     transition: border-color 120ms;
   }
   .field:hover {
-    border-color: #44454d;
+    border-color: var(--color-field-hover);
   }
   .field:focus {
     border-color: var(--color-accent);
@@ -113,8 +179,8 @@
       to right,
       var(--color-accent) 0%,
       var(--color-accent) var(--fill, 0%),
-      #3a3b42 var(--fill, 0%),
-      #3a3b42 100%
+      var(--color-range-track) var(--fill, 0%),
+      var(--color-range-track) 100%
     );
     cursor: pointer;
   }
@@ -138,7 +204,7 @@
   .lane-locked {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgb(255 255 255 / 0.025) 0 6px,
+      var(--color-stripe) 0 6px,
       transparent 6px 12px
     );
   }

@@ -8,6 +8,7 @@ import { cn } from '../../utils/cn';
 import type { FrameRate } from '../../types';
 import { Select } from '../controls/Select';
 import { InfoRow, PropertyRow, PropertySection } from './PropertySection';
+import { MakeShortButton } from './MakeShortButton';
 
 /** Accepts "#RRGGBB" or "RRGGBB"; returns lowercase "#rrggbb" or null. */
 function normalizeHex(raw: string): string | null {
@@ -113,6 +114,7 @@ export function ProjectProperties() {
         <PropertyRow label="Aspect ratio" stacked>
           <AspectRatioPicker />
         </PropertyRow>
+        <MakeShortButton />
         <PropertyRow label="Resolution">
           <Select
             ariaLabel="Resolution"

@@ -14,7 +14,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
 
   useKeyboardShortcuts();
-  useAutosave();
+  useAutosave(ready);
   useUnsavedChangesGuard();
   useResponsivePanels();
   useGlobalFileDrop();

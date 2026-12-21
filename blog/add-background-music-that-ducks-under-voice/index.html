@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-layout="site" data-nav="blog" data-post="add-background-music-that-ducks-under-voice" data-title="How to add background music that gets quieter when you speak" data-description="Add background music to a video without drowning out the voice: where to find music you may use, how loud it should be, and how auto-ducking lowers it under speech automatically – free, in your browser.">
+<body>
+<div class="container">
+<article class="prose prose-page">
+<span class="kicker">Audio</span>
+<h1>How to add background music that gets quieter when you speak</h1>
+{{postMeta}}
+<p class="intro">Background music makes a video feel finished – but music that is too loud is one of the most common reasons people click away. Professional editors solve this with <em>ducking</em>: the music dips while someone speaks and comes back up in the pauses. It used to mean drawing dozens of volume points by hand. This guide shows how to choose music you're allowed to use, how loud it should be, and how to let the editor do the ducking for you.</p>
+<div class="toc" data-toc></div>
+
+<h2>Why ducking sounds better than "just turning it down"</h2>
+<p>The simple fix for loud music is to lower it for the whole video. That works under speech, but in the pauses, the intro and the ending the music is then so quiet that the video feels empty. Ducking gives you both:</p>
+<ul>
+  <li><strong>While someone speaks</strong>, the music sits far below the voice, so every word is clear – even on a phone speaker.</li>
+  <li><strong>In pauses, the intro and the outro</strong>, the music comes back to full level and carries the energy.</li>
+</ul>
+<p>Radio, TV, podcasts and most YouTube channels do this. Once you notice it, you hear it everywhere.</p>
+
+<h2>Step 1: Choose music you're allowed to use</h2>
+<p>A song you bought or stream is almost never licensed for publishing in your own videos. YouTube, Instagram and Facebook recognise copyrighted music automatically and may mute the video, block it in some countries or give the earnings to the rights holder. Safer sources:</p>
+<ul>
+  <li><strong>Pixabay Music</strong> – a large library of free tracks. In Cutistic, type a mood in <strong>Audio › Free music from Pixabay</strong> and click <strong>Search Pixabay</strong>; download a track there and drop it into the editor. Check the license shown on each track's page.</li>
+  <li><strong>The YouTube Audio Library</strong> (in YouTube Studio) – free music you can use in your YouTube videos; some tracks ask you to credit the artist in the description.</li>
+  <li><strong>Free music libraries</strong> that clearly state their licence, such as tracks released under Creative Commons. Read the licence: some allow commercial use, some require a credit, some don't allow changes.</li>
+  <li><strong>Music you made or paid a licence for.</strong> Keep the licence or receipt.</li>
+</ul>
+<p>Pick music that suits the mood and doesn't have singing – lyrics compete with the voice much more than instruments do. Calm, steady tracks work best under talking.</p>
+
+<h2>Step 2: Put the music on the timeline</h2>
+<ol>
+  <li>Open <a href="/editor/">Cutistic</a> and put your video (or your voice-over) on the timeline as usual.</li>
+  <li>Open the <strong>Audio</strong> panel and click <strong>Import</strong> to add the music file (MP3, WAV, M4A, OGG and FLAC all work).</li>
+  <li>Drag the music onto an <strong>audio track</strong> under the video, starting where it should begin.</li>
+  <li><strong>Too long?</strong> Move the playhead to where the video ends, select the music and press <kbd>S</kbd> to split it, then delete the rest. <strong>Too short?</strong> Select it, press <kbd>Ctrl</kbd>+<kbd>D</kbd> to duplicate it and place the copy right after the first one.</li>
+  <li>In the music clip's <strong>Audio</strong> section, set <strong>Fade in</strong> to about 1 second and <strong>Fade out</strong> to 2–3 seconds, so it doesn't start or stop abruptly.</li>
+</ol>
+<figure><img src="/img/audio.webp" width="2000" height="1125" alt="The audio section of a music clip with volume, gain, fades and the equaliser" loading="lazy" /><figcaption>Every music clip has its own volume, fades and equaliser.</figcaption></figure>
+
+<h2>Step 3: Let the music duck automatically</h2>
+<p>Now the useful part. Select the music clip and, in its <strong>Audio</strong> section, click <strong>Lower under voice (auto-duck)</strong>.</p>
+<p>Cutistic listens to everything else on the timeline – the sound of your video clips and any voice-over – and finds where someone is speaking. It then lowers the music smoothly a moment before each sentence starts and brings it back up shortly after it ends. Short gaps between words don't make the music jump up and down; only real pauses do.</p>
+<p>For more control, open <strong>AI tools › Music ducking</strong>:</p>
+<table>
+  <tr><th>Strength</th><th>Music under speech</th><th>Good for</th></tr>
+  <tr><td>Light</td><td>50% of its level</td><td>Quiet, soft music; vlogs where the music is part of the mood</td></tr>
+  <tr><td>Medium</td><td>30%</td><td>Most videos – a good starting point</td></tr>
+  <tr><td>Strong</td><td>15%</td><td>Tutorials, lectures and anything where every word must be understood; energetic music</td></tr>
+</table>
+<p>You can also select several music clips there and duck them all at once. Like everything in Cutistic, the analysis runs on your own computer – nothing is uploaded.</p>
+<div class="callout tip"><strong>Tip</strong><p>The ducking reacts to the voice in your clips. If your video also has loud background sounds (traffic, a crowd) without speech, the music may dip there too. Clean the voice first with <strong>AI tools › Audio enhancement</strong> – see <a href="/blog/how-to-remove-background-noise-from-video/">how to remove background noise</a>.</p></div>
+
+<div class="ad-slot" data-ad="blog-article"></div>
+
+<h2>Step 4: Listen and fine-tune</h2>
+<p>Play the video from the start and listen – ideally once with headphones and once on a phone speaker, where most people will hear it.</p>
+<ul>
+  <li><strong>Voice still hard to understand?</strong> Run the ducking again with <strong>Strong</strong>. It always starts from the music's normal level, so you can try each strength.</li>
+  <li><strong>Music too loud in the pauses?</strong> Lower the music clip's <strong>Gain</strong> a few dB. Gain works on top of the ducking, so the dips stay in place.</li>
+  <li><strong>One moment needs to be different?</strong> The ducking is made of volume keyframes – the small diamonds on the music clip. Use the <strong>‹ ›</strong> arrows next to <strong>Clip volume</strong> to jump between them and change any point, exactly like keyframes you set yourself.</li>
+  <li><strong>Changed your mind?</strong> Press <kbd>Ctrl</kbd>+<kbd>Z</kbd>, or click <strong>Remove volume changes</strong> in AI tools › Music ducking.</li>
+</ul>
+<p>If you cut the video after ducking – for example with <a href="/blog/edit-talking-head-videos/">silence removal</a> – run the ducking again at the end, so the dips match the final edit.</p>
+
+<h2>How loud should background music be?</h2>
+<p>There is no single number, because songs are mixed at very different loudness. A practical rule: under speech you should <em>feel</em> the music more than hear it. If you find yourself listening to the melody instead of the words, it is too loud. When several speakers or clips have different loudness, use <strong>AI tools › Audio enhancement › Balance all clip volumes</strong> first so the voices are even, then duck the music.</p>
+
+<h2>Checklist</h2>
+<ol>
+  <li>Music you are allowed to use, ideally without vocals.</li>
+  <li>On its own audio track, trimmed to the video, with a fade in and a fade out.</li>
+  <li>Voices cleaned and balanced first.</li>
+  <li>Auto-duck applied – Medium for most videos, Strong for tutorials.</li>
+  <li>Checked on headphones and on a phone speaker.</li>
+  <li>Ducking run again after the final cut.</li>
+</ol>
+<p>Good music under a clear voice makes even a simple phone video feel professional. <a href="/editor/">Open the editor</a> and try it – free, no watermark, and your files never leave your computer.</p>
+</article>
+{{relatedPosts}}
+</div>
+</body>
+</html>

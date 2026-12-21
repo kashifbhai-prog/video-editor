@@ -124,6 +124,9 @@ export const projectStorage = {
 export interface Preferences {
   autosaveInterval: AutosaveInterval;
   timelineHeight: number;
+  /** Dragged side-panel widths (px); null = even split. */
+  libraryWidth: number | null;
+  propertiesWidth: number | null;
   mediaViewMode: 'grid' | 'list';
   /** Main-track magnet: trimming / deleting on the main track closes the gap. */
   mainMagnet: boolean;

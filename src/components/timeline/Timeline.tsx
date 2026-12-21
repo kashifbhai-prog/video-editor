@@ -366,7 +366,7 @@ export function Timeline() {
       <div
         ref={scrollRef}
         onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}
-        className="scroll-thin relative min-h-0 flex-1 overflow-auto bg-[#121316]"
+        className="scroll-thin relative min-h-0 flex-1 overflow-auto bg-timeline"
       >
         <div className="relative min-h-full" style={{ width: HEADER_WIDTH + contentWidth }}>
           {/* Ruler row */}
