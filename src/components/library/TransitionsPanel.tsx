@@ -1,5 +1,16 @@
-import { TRANSITIONS, type TransitionDef } from '../../engine/catalog';
-import { applyTransitionToSelection } from '../../services/advancedEditing';
+import { useState } from 'react';
+import { Trash2, Wand2 } from 'lucide-react';
+import { DEFAULT_TRANSITION_DURATION, TRANSITIONS, type TransitionDef } from '../../engine/catalog';
+import { useProjectStore } from '../../store/projectStore';
+import {
+  allCuts,
+  applyTransitionToAllCuts,
+  applyTransitionToSelection,
+  removeAllTransitions,
+  type AutoTransitionType,
+} from '../../services/advancedEditing';
+import { Button } from '../controls/Button';
+import { Select } from '../controls/Select';
 import { LIBRARY_DRAG_MIME, setDraggedLibraryItem } from '../timeline/dragStore';
 import { GroupLabel, PanelHeader, PanelHint } from './PanelChrome';
 
@@ -19,11 +30,57 @@ function Demo({ def }: { def: TransitionDef }) {
   );
 }
 
+/** "Every cut at once": one transition type (or a varied mix) on all touching clips. */
+function AllCutsSection() {
+  const [type, setType] = useState<AutoTransitionType>('crossfade');
+  const [duration, setDuration] = useState(DEFAULT_TRANSITION_DURATION);
+  const doc = useProjectStore((s) => s.document);
+  // Re-rendered on every document change (doc above), so the count stays current.
+  const cuts = allCuts().length;
+  const existing = Object.keys(doc.transitions ?? {}).length;
+  return (
+    <div className="mx-3 mt-2.5 space-y-2 rounded-md border border-line p-2" data-testid="all-cuts">
+      <div className="flex items-center gap-1 text-[11px] font-medium text-fg">
+        <Wand2 size={12} className="text-accent" /> Add to all cuts
+        <span className="ml-auto font-normal text-fg-subtle">
+          {cuts} cut{cuts === 1 ? '' : 's'}
+        </span>
+      </div>
+      <div className="flex gap-1.5">
+        <Select<AutoTransitionType>
+          ariaLabel="Transition for all cuts"
+          className="min-w-0 flex-1"
+          value={type}
+          onChange={setType}
+          options={[{ value: 'mixed', label: 'Mixed (varied)' }, ...TRANSITIONS.map((t) => ({ value: t.type, label: t.name }))]}
+        />
+        <Select<number>
+          ariaLabel="Transition length"
+          className="w-20"
+          value={duration}
+          onChange={setDuration}
+          options={[0.3, 0.5, 0.8, 1, 1.5].map((v) => ({ value: v, label: `${v} s` }))}
+        />
+      </div>
+      <div className="flex gap-1.5">
+        <Button variant="primary" className="flex-1 px-1!" disabled={!cuts} onClick={() => applyTransitionToAllCuts(type, duration)} data-testid="apply-all-cuts">
+          Apply to {cuts || 'all'} cut{cuts === 1 ? '' : 's'}
+        </Button>
+        <Button className="px-2!" disabled={!existing} onClick={removeAllTransitions} title="Remove every transition">
+          <Trash2 size={12} /> All
+        </Button>
+      </div>
+      {!cuts && <p className="text-[10px] leading-snug text-fg-subtle">A cut is where two clips touch on the same track. Split a clip or place clips end to end to make cuts.</p>}
+    </div>
+  );
+}
+
 export function TransitionsPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PanelHeader title="Transitions" count={TRANSITIONS.length} />
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto pb-3">
+        <AllCutsSection />
         <PanelHint>
           Drag a transition onto the cut between two touching clips, or select a clip and click a transition to apply it to its cut.
           Hover a tile to preview it.

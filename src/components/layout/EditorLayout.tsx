@@ -5,7 +5,7 @@ import { SectionPanel } from '../media/SectionPanel';
 import { PreviewPlayer } from '../preview/PreviewPlayer';
 import { PropertiesPanel } from '../properties/PropertiesPanel';
 import { Timeline } from '../timeline/Timeline';
-import { TimelineResizeHandle } from './ResizeHandle';
+import { PanelResizeHandle, TimelineResizeHandle } from './ResizeHandle';
 import { Toaster } from '../controls/Toaster';
 import { SettingsDialog } from './SettingsDialog';
 import { FeedbackDialog } from './FeedbackDialog';
@@ -26,7 +26,9 @@ export function EditorLayout() {
       <main className="flex min-h-0 flex-1 overflow-hidden">
         <LeftSidebar />
         {libraryOpen && <SectionPanel />}
+        {libraryOpen && <PanelResizeHandle panel="library" />}
         <PreviewPlayer />
+        {propertiesOpen && <PanelResizeHandle panel="properties" />}
         {propertiesOpen && <PropertiesPanel />}
       </main>
       <TimelineResizeHandle />

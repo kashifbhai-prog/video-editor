@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AudioLines, Loader2, RotateCcw, Scissors, Wand2 } from 'lucide-react';
+import { AudioLines, Loader2, Music2, RotateCcw, Scissors, Wand2 } from 'lucide-react';
 import { clipAudio, EQ_LABELS } from '../../engine/audio';
 import { clipDuration } from '../../engine/timelineModel';
 import { extractAudio, normalizeClip, resetClipAudio, setClipAudio } from '../../services/audioEditing';
@@ -16,7 +16,7 @@ export function AudioSection({ clip, track, locked, isVideo }: { clip: Clip; tra
   const k = (p: string) => `clip.${clip.id}.audio.${p}`;
   const set = (patch: Partial<typeof a>, key: string) => setClipAudio(clip.id, patch, k(key));
   const maxFade = Math.max(0.1, Math.min(10, clipDuration(clip)));
-  const [busy, setBusy] = useState<'normalize' | 'extract' | null>(null);
+  const [busy, setBusy] = useState<'normalize' | 'extract' | 'duck' | null>(null);
   const run = async (what: 'normalize' | 'extract') => {
     setBusy(what);
     try {
@@ -41,6 +41,22 @@ export function AudioSection({ clip, track, locked, isVideo }: { clip: Clip; tra
           </Button>
         )}
       </div>
+      {!isVideo && (
+        <Button
+          className="w-full"
+          disabled={locked || busy !== null}
+          data-testid="duck-clip"
+          title="Background music: lower this clip automatically while someone speaks (more options in AI tools › Music ducking)"
+          onClick={() => {
+            setBusy('duck');
+            void import('../../services/ai/ducking')
+              .then((m) => m.duckMusic([clip.id]))
+              .finally(() => setBusy(null));
+          }}
+        >
+          {busy === 'duck' ? <Loader2 size={13} className="animate-spin" /> : <Music2 size={13} />} Lower under voice (auto-duck)
+        </Button>
+      )}
       <SliderRow label="Fade in" value={a.fadeIn} min={0} max={maxFade} step={0.05} format={secs} resetTo={0} disabled={locked} onChange={(fadeIn) => set({ fadeIn }, 'fadeIn')} />
       <SliderRow label="Fade out" value={a.fadeOut} min={0} max={maxFade} step={0.05} format={secs} resetTo={0} disabled={locked} onChange={(fadeOut) => set({ fadeOut }, 'fadeOut')} />
       <SliderRow label="Bass" value={a.bass} min={-15} max={15} step={0.5} format={db} resetTo={0} disabled={locked} onChange={(bass) => set({ bass }, 'bass')} />

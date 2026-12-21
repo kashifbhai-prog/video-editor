@@ -51,6 +51,9 @@ interface UiState {
 
   timelineZoom: number;
   timelineHeight: number;
+  /** Widths (px) the user dragged the side panels to; null = share the space evenly. */
+  libraryWidth: number | null;
+  propertiesWidth: number | null;
   previewQuality: PreviewQuality;
 
   dialog: DialogName;
@@ -78,6 +81,7 @@ interface UiState {
   setTimelineZoom: (z: number) => void;
   zoomTimeline: (direction: 1 | -1) => void;
   setTimelineHeight: (h: number) => void;
+  setPanelWidth: (panel: 'library' | 'properties', width: number | null) => void;
   setPreviewQuality: (q: PreviewQuality) => void;
 
   openDialog: (d: DialogName) => void;
@@ -105,10 +109,13 @@ export const useUiStore = create<UiState>()((set, get) => ({
 
   timelineZoom: 1,
   timelineHeight: prefs.timelineHeight ?? 280,
+  libraryWidth: prefs.libraryWidth ?? null,
+  propertiesWidth: prefs.propertiesWidth ?? null,
   previewQuality: 'full',
 
   dialog: null,
-  autosaveInterval: prefs.autosaveInterval ?? 0,
+  // On by default: work is saved shortly after every change (users who chose "Off" keep it).
+  autosaveInterval: prefs.autosaveInterval ?? 2,
   toasts: [],
 
   selectSection: (section) => {
@@ -155,6 +162,10 @@ export const useUiStore = create<UiState>()((set, get) => ({
     const max = Math.max(TIMELINE_MIN_HEIGHT, window.innerHeight * TIMELINE_MAX_RATIO);
     const timelineHeight = Math.round(Math.min(max, Math.max(TIMELINE_MIN_HEIGHT, h)));
     set({ timelineHeight });
+  },
+  setPanelWidth: (panel, width) => {
+    const w = width === null ? null : Math.round(width);
+    set(panel === 'library' ? { libraryWidth: w } : { propertiesWidth: w });
   },
   setPreviewQuality: (previewQuality) => set({ previewQuality }),
 

@@ -347,6 +347,67 @@ export function cutNear(trackId: string, time: number, tolerance: number): { fro
   return best;
 }
 
+/** 'mixed' cycles through a few transitions that suit most edits. */
+export type AutoTransitionType = TransitionType | 'mixed';
+const MIXED_TRANSITIONS: TransitionType[] = ['crossfade', 'slideLeft', 'zoomIn', 'wipeLeft', 'dissolve', 'slideRight'];
+
+/** Every cut (two touching clips) on the unlocked video / overlay tracks, in timeline order. */
+export function allCuts(): { from: Clip; to: Clip }[] {
+  const doc = project().document;
+  const out: { from: Clip; to: Clip; at: number }[] = [];
+  for (const track of doc.tracks) {
+    if ((track.type !== 'video' && track.type !== 'overlay') || track.locked) continue;
+    const clips = clipsOnTrack(doc, track.id);
+    for (let i = 0; i + 1 < clips.length; i++) {
+      if (Math.abs(clipEnd(clips[i]) - clips[i + 1].start) <= 1e-3) out.push({ from: clips[i], to: clips[i + 1], at: clips[i + 1].start });
+    }
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+/**
+ * Puts a transition on every cut at once (replacing the ones already there) –
+ * one undo step. Short clips get a shorter transition so they stay visible.
+ * Returns how many cuts got one.
+ */
+export function applyTransitionToAllCuts(type: AutoTransitionType, duration = DEFAULT_TRANSITION_DURATION): number {
+  const cuts = allCuts();
+  if (!cuts.length) {
+    notify('There are no cuts to add transitions to. Clips must touch each other on the same track (no gap between them).', 'info');
+    return 0;
+  }
+  let added = 0;
+  project().transaction(() => {
+    cuts.forEach(({ from, to }, i) => {
+      const len = Math.min(duration, 0.5 * Math.min(clipDuration(from), clipDuration(to)));
+      if (len < 0.1) return;
+      const t = type === 'mixed' ? MIXED_TRANSITIONS[i % MIXED_TRANSITIONS.length] : type;
+      if (project().addTransition(from.id, to.id, t, len)) added++;
+    });
+  });
+  if (added) {
+    ui().setSelection({ kind: 'none' });
+    notify(`Added a transition to ${added} cut${added === 1 ? '' : 's'}. Undo with Ctrl+Z.`, 'success');
+  } else notify('The clips are too short for transitions.', 'info');
+  return added;
+}
+
+/** Removes every transition from the unlocked tracks (one undo step). Returns how many. */
+export function removeAllTransitions(): number {
+  const doc = project().document;
+  const locked = new Set(doc.tracks.filter((t) => t.locked).map((t) => t.id));
+  const keep = Object.values(doc.transitions ?? {}).filter((tr) => locked.has(doc.clips[tr.fromClipId]?.trackId ?? ''));
+  const removed = Object.keys(doc.transitions ?? {}).length - keep.length;
+  if (!removed) {
+    notify('There are no transitions to remove.', 'info');
+    return 0;
+  }
+  project().commit((d) => ({ ...d, transitions: Object.fromEntries(keep.map((tr) => [tr.id, tr])) }));
+  if (ui().selection.kind === 'transition') ui().setSelection({ kind: 'none' });
+  notify(`Removed ${removed} transition${removed === 1 ? '' : 's'}. Undo with Ctrl+Z.`, 'success');
+  return removed;
+}
+
 export function removeSelectedTransition() {
   const sel = ui().selection;
   if (sel.kind !== 'transition') return false;

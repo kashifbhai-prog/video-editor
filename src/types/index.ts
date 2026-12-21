@@ -400,4 +400,8 @@ export interface Toast {
   message: string;
 }
 
-export type AutosaveInterval = 0 | 60 | 300;
+/**
+ * Seconds. 2 = shortly after every change (the default);
+ * 60 / 300 = periodically; 0 = off (save by hand).
+ */
+export type AutosaveInterval = 0 | 2 | 60 | 300;

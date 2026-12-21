@@ -41,7 +41,16 @@ export function missingMedia(
   return missing.filter((m) => used.has(m.id) && !items.some((i) => i.id === m.id));
 }
 
-export async function saveProject(opts: { silent?: boolean } = {}): Promise<boolean> {
+/** Autosave reports a failure once, not on every attempt, until a save works again. */
+let autosaveErrorShown = false;
+/** Media ids at the last blob clean-up (autosave runs it only when they change). */
+let cleanedFor = '';
+
+/**
+ * Saves the project to this browser. `silent`: no success message.
+ * `auto`: an automatic save – a failure is reported once, not every few seconds.
+ */
+export async function saveProject(opts: { silent?: boolean; auto?: boolean } = {}): Promise<boolean> {
   const { notify } = useUiStore.getState();
   if (useMediaStore.getState().importing > 0) {
     if (!opts.silent) notify('Please wait for media imports to finish before saving.', 'warning');
@@ -51,8 +60,13 @@ export async function saveProject(opts: { silent?: boolean } = {}): Promise<bool
   try {
     projectStorage.save(project);
     useProjectStore.getState().markSaved(project.savedAt);
+    autosaveErrorShown = false;
     // Remove blobs of media that are no longer part of the project.
-    mediaStorage.deleteAllExcept(new Set(project.mediaIds)).catch(() => undefined);
+    const key = project.mediaIds.join(',');
+    if (!opts.auto || key !== cleanedFor) {
+      cleanedFor = key;
+      mediaStorage.deleteAllExcept(new Set(project.mediaIds)).catch(() => undefined);
+    }
     const notPersisted = useMediaStore.getState().items.filter((m) => !m.persisted).length;
     if (!opts.silent) {
       notify(
@@ -64,7 +78,13 @@ export async function saveProject(opts: { silent?: boolean } = {}): Promise<bool
     }
     return true;
   } catch (err) {
-    notify(`Save failed: ${err instanceof Error ? err.message : 'storage unavailable'}`, 'error');
+    if (!opts.auto || !autosaveErrorShown) {
+      autosaveErrorShown = !!opts.auto;
+      notify(
+        `${opts.auto ? 'Autosave' : 'Save'} failed: ${err instanceof Error ? err.message : 'storage unavailable'}. Download a project file (Export › Project file) to keep a copy.`,
+        'error',
+      );
+    }
     return false;
   }
 }

@@ -116,7 +116,7 @@ export function PreviewControls() {
               aria-label={isPlaying ? 'Pause' : 'Play'}
               disabled={!playable}
               onClick={() => previewEngine.toggle()}
-              className="mx-1 flex h-8 w-8 items-center justify-center rounded-full bg-fg text-app transition-colors hover:bg-white disabled:opacity-30"
+              className="mx-1 flex h-8 w-8 items-center justify-center rounded-full bg-fg text-app transition-opacity hover:opacity-85 disabled:opacity-30"
             >
               {isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" className="translate-x-px" />}
             </button>

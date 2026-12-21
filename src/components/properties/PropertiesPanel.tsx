@@ -164,6 +164,7 @@ function TrackProperties({ track }: { track: Track }) {
 
 export function PropertiesPanel() {
   const selection = useUiStore((s) => s.selection);
+  const width = useUiStore((s) => s.propertiesWidth);
   const media = useMediaStore((s) => (selection.kind === 'media' ? s.items.find((m) => m.id === selection.id) : undefined));
   const track = useProjectStore((s) => (selection.kind === 'track' ? s.document.tracks.find((t) => t.id === selection.id) : undefined));
   // Selections can reference clips removed by undo – count only live ones.
@@ -188,7 +189,12 @@ export function PropertiesPanel() {
   const activeTab = contextual ? tab : 'project';
 
   return (
-    <aside aria-label="Properties" className="flex h-full min-w-0 flex-1 basis-0 flex-col border-l border-line bg-panel">
+    <aside
+      aria-label="Properties"
+      data-panel="properties"
+      style={width ? { flex: `0 0 ${width}px` } : undefined}
+      className="flex h-full min-w-0 flex-1 basis-0 flex-col bg-panel"
+    >
       <div className="flex h-9 shrink-0 items-end gap-4 border-b border-line px-3" role="tablist">
         {[
           { id: 'project' as const, label: 'Project' },

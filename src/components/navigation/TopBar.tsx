@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useExportStore } from '../../services/exportService';
-import { CircleHelp, Download, FilePlus2, FolderOpen, MessageSquareText, PanelRight, Redo2, Save, Settings, Undo2 } from 'lucide-react';
+import { CircleHelp, Download, FilePlus2, FolderOpen, MessageSquareText, Moon, PanelRight, Redo2, Save, Settings, Sun, Undo2 } from 'lucide-react';
+import { toggleTheme, useTheme } from '../../utils/theme';
 import { selectCanRedo, selectCanUndo, useProjectStore } from '../../store/projectStore';
 import { useUiStore } from '../../store/uiStore';
 import { useMediaStore } from '../../store/mediaStore';
@@ -18,7 +19,7 @@ function BrandMark() {
   return (
     // Links to the website's home page (the browser asks first if there are unsaved changes).
     <a href="/" title="Cutistic home" aria-label="Cutistic home" className="flex items-center rounded pr-2">
-      <img src={logoUrl} alt="Cutistic" draggable={false} className="h-7 w-auto select-none mix-blend-screen" />
+      <img src={logoUrl} alt="Cutistic" draggable={false} className="brand-logo h-7 w-auto select-none mix-blend-screen" />
     </a>
   );
 }
@@ -27,6 +28,7 @@ function SaveStatus() {
   const dirty = useProjectStore((s) => s.dirty);
   const savedAt = useProjectStore((s) => s.savedAt);
   const importing = useMediaStore((s) => s.importing);
+  const autosave = useUiStore((s) => s.autosaveInterval);
   const [, tick] = useState(0);
 
   // Refresh relative time label.
@@ -37,7 +39,7 @@ function SaveStatus() {
 
   let label = 'Not saved yet';
   if (importing > 0) label = `Importing ${importing} file${importing === 1 ? '' : 's'}…`;
-  else if (dirty) label = 'Unsaved changes';
+  else if (dirty) label = autosave > 0 && autosave <= 5 ? 'Saving…' : 'Unsaved changes';
   else if (savedAt) label = `Saved ${formatRelativeTime(savedAt)}`;
 
   return (
@@ -49,6 +51,16 @@ function SaveStatus() {
         )}
       />
       {label}
+    </span>
+  );
+}
+
+function ThemeToggle() {
+  const theme = useTheme((s) => s.theme);
+  const dark = theme === 'dark';
+  return (
+    <span data-testid="theme-toggle" data-theme-state={theme}>
+      <IconButton icon={dark ? Sun : Moon} label={dark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme} />
     </span>
   );
 }
@@ -115,6 +127,7 @@ export function TopBar() {
             <span className="hidden sm:inline">Feedback</span>
           </button>
         </Tooltip>
+        <ThemeToggle />
         <IconButton icon={Save} label="Save project" shortcut="Ctrl+S" onClick={() => void saveProject()} />
         <IconButton icon={CircleHelp} label="Help Center (opens in a new tab)" onClick={() => window.open('/help/', '_blank', 'noopener')} />
         <IconButton icon={Settings} label="Settings" onClick={() => openDialog('settings')} />

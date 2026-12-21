@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check as CheckIcon, Headphones, Loader2, Scissors, SlidersVertical, Sparkles, Square, Volume2, Wand2, X } from 'lucide-react';
+import { Check as CheckIcon, Headphones, Loader2, Music2, Scissors, SlidersVertical, Sparkles, Square, Volume2, Wand2, X } from 'lucide-react';
 import { useProjectStore } from '../../store/projectStore';
 import { useMediaStore } from '../../store/mediaStore';
 import { previewEngine } from '../../engine/previewEngine';
@@ -7,6 +7,7 @@ import { useAiResults, useIsFresh, type Suggestion } from '../../services/ai/aiS
 import { DEFAULT_SILENCE, detectTimelineSilence, removeSelectedSilences, selectAllSilences, toggleSilence, updateSilenceOptions } from '../../services/ai/silence';
 import { balanceVolumes, DEFAULT_ENHANCE, enhanceClip, playEnhancePreview, stopEnhancePreview, useEnhancePreview, type EnhanceOptions, type VoicePreset } from '../../services/ai/enhance';
 import { acceptAllSuggestions, acceptSuggestion, analyzeClip, rejectSuggestion } from '../../services/ai/smartEdit';
+import { DUCK_LEVEL, duckableClips, duckMusic, removeDucking, type DuckStrength } from '../../services/ai/ducking';
 import { insertHighlights, summarizeTimeline, toggleHighlight } from '../../services/ai/summary';
 import { Button } from '../controls/Button';
 import { Select } from '../controls/Select';
@@ -16,6 +17,7 @@ import { PropertySection } from '../properties/PropertySection';
 import { cn } from '../../utils/cn';
 import { AiJobList, Check, Field, LocalBadge, fmtTime, useJobRunning } from './AiShared';
 import { BackgroundControls } from './BackgroundSection';
+import { MakeShortButton } from '../properties/MakeShortButton';
 
 function useSelectedClip() {
   const ids = useSelectedClipIds();
@@ -143,6 +145,49 @@ function EnhanceSection() {
         <SlidersVertical size={13} /> Balance all clip volumes
       </Button>
       <AiJobList kinds={['enhance']} />
+    </PropertySection>
+  );
+}
+
+// ---- Auto-ducking -------------------------------------------------------------------------------
+
+function DuckingSection() {
+  const ids = useSelectedClipIds();
+  // Subscribed so the list below follows clip, track and media changes.
+  useProjectStore((s) => s.document);
+  useMediaStore((s) => s.items);
+  const running = useJobRunning('ducking');
+  const [strength, setStrength] = useState<DuckStrength>('medium');
+  const music = duckableClips(ids);
+  const ducked = music.filter((c) => c.keyframes?.volume?.length).length;
+  return (
+    <PropertySection title="Music ducking">
+      <p className="text-[11px] leading-relaxed text-fg-subtle">
+        Lowers background music automatically while someone speaks and brings it back up in the pauses. Select the music clip(s), then apply.
+      </p>
+      <Field label="Music under speech">
+        <Select<DuckStrength>
+          ariaLabel="Ducking strength"
+          value={strength}
+          onChange={setStrength}
+          options={[
+            { value: 'light', label: `Light (${Math.round(DUCK_LEVEL.light * 100)}%)` },
+            { value: 'medium', label: `Medium (${Math.round(DUCK_LEVEL.medium * 100)}%)` },
+            { value: 'strong', label: `Strong (${Math.round(DUCK_LEVEL.strong * 100)}%)` },
+          ]}
+        />
+      </Field>
+      <Button variant="primary" className="w-full" disabled={running || !music.length} onClick={() => void duckMusic(music.map((c) => c.id), strength)} data-testid="duck-music">
+        {running ? <Loader2 size={13} className="animate-spin" /> : <Music2 size={13} />}{' '}
+        {music.length ? `Lower music under voice (${music.length} clip${music.length === 1 ? '' : 's'})` : 'Select the music clip(s)'}
+      </Button>
+      {ducked > 0 && (
+        <Button variant="ghost" className="w-full" onClick={() => removeDucking(music.map((c) => c.id))}>
+          <X size={12} /> Remove volume changes
+        </Button>
+      )}
+      <AiJobList kinds={['ducking']} />
+      <p className="text-[10px] leading-relaxed text-fg-subtle">The changes are volume keyframes on the music clip: drag or edit them like any keyframe.</p>
     </PropertySection>
   );
 }
@@ -312,8 +357,12 @@ export function AiToolsPanel() {
         <div className="space-y-2 border-b border-line p-3">
           <LocalBadge>Every AI tool here runs on this device: free, offline after the first model download, and your video is never uploaded. No API key is needed.</LocalBadge>
         </div>
+        <PropertySection title="Shorts & Reels">
+          <MakeShortButton />
+        </PropertySection>
         <SilenceSection />
         <EnhanceSection />
+        <DuckingSection />
         <SmartCutsSection />
         <BackgroundToolSection />
         <SummarySection />

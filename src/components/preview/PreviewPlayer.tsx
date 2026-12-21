@@ -130,15 +130,15 @@ export function PreviewPlayer() {
   const emptyTimeline = mode === 'timeline' && !hasClips;
 
   return (
-    <section id={PREVIEW_STAGE_ID} aria-label="Preview" className="flex h-full min-w-0 flex-1 basis-0 flex-col bg-app">
+    <section id={PREVIEW_STAGE_ID} aria-label="Preview" data-panel="player" className="flex h-full min-w-0 flex-1 basis-0 flex-col bg-app">
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-3">
         <h2 className="text-[12px] font-semibold">Player</h2>
         <ModeTabs />
       </div>
 
-      <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+      <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-stage">
         <div
-          className="relative shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
+          className="relative shadow-[0_0_0_1px_var(--color-stage-edge)]"
           style={{ width: display.width, height: display.height }}
         >
           <canvas ref={canvasRef} width={pixelSize.width} height={pixelSize.height} className="block h-full w-full" />

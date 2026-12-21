@@ -8,6 +8,10 @@
     <title>Cutistic Editor – free online video editor</title>
     <meta name="description" content="Cutistic is a free video editor that runs in your browser: trim, captions, AI tools and HD/4K export. Your files never leave your computer." />
     <meta name="robots" content="noindex" />
+    <!-- Light / dark theme before the first paint (no flash). Toggled in the top bar. -->
+    <script>
+      try { if (localStorage.getItem('cutistic:theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+    </script>
     <!-- Text clip fonts (Latin, Arabic, Urdu). Offline, text falls back to system fonts. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
