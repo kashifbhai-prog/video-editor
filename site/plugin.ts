@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { BLOG_POSTS, HELP_ARTICLES, HELP_GROUPS, SITE_PAGES, TOOL_PAGES, type BlogPost } from './content';
+import { BLOG_POSTS, HELP_ARTICLES, HELP_GROUPS, SITE_PAGES, TOOL_GROUPS, TOOL_PAGES, type BlogPost } from './content';
 
 // ---------------------------------------------------------------------------
 // Website build plugin. Each page is a small HTML file holding only its own
@@ -63,6 +63,7 @@ function header(nav: string): string {
     <a href="/" class="brand" aria-label="Cutistic home"><img src="/src/assets/logo.jpg" alt="Cutistic" width="113" height="32" class="logo-img" /></a>
     <nav class="main-nav" aria-label="Main">
       ${link('/#features', 'Features', 'features')}
+      ${link('/tools/', 'Free tools', 'tools')}
       ${link('/help/', 'Help Center', 'help')}
       ${link('/blog/', 'Blog', 'blog')}
       ${link('/about/', 'About', 'about')}
@@ -101,7 +102,10 @@ function footer(): string {
     </div>
     <div>
       <h3>Free tools</h3>
-      ${TOOL_PAGES.map((t) => `<a href="/${t.slug}/">${esc(t.title)}</a>`).join('\n      ')}
+      ${TOOL_PAGES.filter((t) => t.footer)
+        .map((t) => `<a href="/${t.slug}/">${esc(t.title)}</a>`)
+        .join('\n      ')}
+      <a href="/tools/">All free tools →</a>
     </div>
     <div>
       <h3>Company</h3>
@@ -143,12 +147,22 @@ function helpPager(slug: string): string {
   </nav>`;
 }
 
-/** Cards linking to the other tool pages (the current one is left out). */
+const toolCard = (t: (typeof TOOL_PAGES)[number]) =>
+  `<a class="card card-link" href="/${t.slug}/"><h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p><span class="card-more">Learn more ${ICON.arrow}</span></a>`;
+
+/** Six cards linking to other tool pages: the ones after the current page, wrapping around. */
 function moreTools(url: string): string {
-  const cards = TOOL_PAGES.filter((t) => `/${t.slug}/` !== url)
-    .map((t) => `<a class="card card-link" href="/${t.slug}/"><h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p><span class="card-more">Learn more ${ICON.arrow}</span></a>`)
-    .join('');
-  return `<div class="grid grid-3">${cards}</div>`;
+  const i = TOOL_PAGES.findIndex((t) => `/${t.slug}/` === url);
+  const others = [...TOOL_PAGES.slice(i + 1), ...TOOL_PAGES.slice(0, Math.max(0, i))].slice(0, 6);
+  return `<div class="grid grid-3">${others.map(toolCard).join('')}</div>`;
+}
+
+/** Every tool page, grouped (the /tools/ index). */
+function allTools(): string {
+  return TOOL_GROUPS.map((g) => {
+    const cards = TOOL_PAGES.filter((t) => t.group === g).map(toolCard).join('');
+    return `<section class="help-group"><h2>${g}</h2><div class="grid grid-3">${cards}</div></section>`;
+  }).join('');
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -221,6 +235,7 @@ function structuredData(o: { url: string; pageUrl: string; title: string; descri
       'AI silence removal',
       'AI background removal',
       'MP4 export up to 4K without watermark',
+      'Audio export as MP3, M4A or WAV',
     ],
   };
   const crumbs = (items: [string, string][]) => ({
@@ -234,7 +249,7 @@ function structuredData(o: { url: string; pageUrl: string; title: string; descri
   if (o.url === '/') {
     graph.push({ '@type': 'WebSite', '@id': `${base}/#website`, name: 'Cutistic', url: `${base}/`, description: o.description, publisher: { '@id': `${base}/#org` } }, org, app);
   } else if (o.nav === 'tool') {
-    graph.push({ ...app, '@id': undefined, description: o.description, publisher: org }, crumbs([['Home', '/'], [o.title, o.url]]));
+    graph.push({ ...app, '@id': undefined, description: o.description, publisher: org }, crumbs([['Home', '/'], ['Free tools', '/tools/'], [TOOL_PAGES.find((t) => `/${t.slug}/` === o.url)?.title ?? o.title, o.url]]));
   } else if (article) {
     graph.push(
       { '@type': 'TechArticle', headline: article.title, description: o.description, url: o.pageUrl, image: `${base}/img/og-image.png`, inLanguage: 'en', author: { '@id': `${base}/#org` }, publisher: org, about: { '@id': `${base}/#app` } },
@@ -260,6 +275,15 @@ function structuredData(o: { url: string; pageUrl: string; title: string; descri
       },
       crumbs([['Home', '/'], ['Blog', '/blog/'], [p.title, o.url]]),
     );
+  } else if (o.url === '/tools/') {
+    graph.push(
+      {
+        '@type': 'ItemList',
+        name: 'Free video tools',
+        itemListElement: TOOL_PAGES.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.title, url: `${base}/${t.slug}/` })),
+      },
+      crumbs([['Home', '/'], ['Free tools', '/tools/']]),
+    );
   } else if (o.url === '/blog/') {
     graph.push({ '@type': 'Blog', name: 'Cutistic Blog', url: o.pageUrl, description: o.description, publisher: org }, crumbs([['Home', '/'], ['Blog', '/blog/']]));
   }
@@ -281,6 +305,7 @@ function fill(html: string, s: SiteSettings, url: string): string {
   const email = esc(s.contactEmail);
   return html
     .replace(/\{\{moreTools\}\}/g, () => moreTools(url))
+    .replace(/\{\{allTools\}\}/g, () => allTools())
     .replace(/\{\{blogIndex\}\}/g, () => `<div class="grid grid-3">${BLOG_POSTS.map(blogCard).join('')}</div>`)
     .replace(/\{\{relatedPosts\}\}/g, () => relatedPosts(url))
     .replace(/\{\{postMeta\}\}/g, () => {
@@ -361,8 +386,11 @@ function renderPage(html: string, url: string, s: SiteSettings): string {
 
 function sitemap(s: SiteSettings): string {
   const base = s.siteUrl.replace(/\/$/, '');
-  const urls = [...SITE_PAGES.map((p) => p.path), ...TOOL_PAGES.map((t) => `/${t.slug}/`), ...HELP_ARTICLES.map((a) => `/help/${a.slug}/`), ...BLOG_POSTS.map((p) => `/blog/${p.slug}/`), '/editor/'];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const urls = [...SITE_PAGES.map((p) => p.path), ...TOOL_PAGES.map((t) => `/${t.slug}/`), ...HELP_ARTICLES.map((a) => `/help/${a.slug}/`), ...BLOG_POSTS.map((p) => `/blog/${p.slug}/`)];
+  // Blog posts carry their last-changed date so search engines re-read updated articles.
+  const lastmod = new Map(BLOG_POSTS.map((p) => [`/blog/${p.slug}/`, p.updated ?? p.date]));
+  const entry = (u: string) => `  <url><loc>${base}${u}</loc>${lastmod.has(u) ? `<lastmod>${lastmod.get(u)}</lastmod>` : ''}</url>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(entry).join('\n')}\n</urlset>\n`;
 }
 
 const robots = (s: SiteSettings) => `User-agent: *\nAllow: /\n\nSitemap: ${s.siteUrl.replace(/\/$/, '')}/sitemap.xml\n`;

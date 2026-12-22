@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Cpu, Download, FileJson, Film, Loader2, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Cpu, Download, FileJson, Film, Loader2, Music, RotateCcw, X } from 'lucide-react';
 import { useUiStore } from '../../store/uiStore';
 import { useProjectStore } from '../../store/projectStore';
 import { useMediaStore } from '../../store/mediaStore';
@@ -16,6 +16,11 @@ import {
 import {
   applyPreset,
   AUDIO_BITRATES,
+  AUDIO_EXPORT_BITRATES,
+  AUDIO_FORMATS,
+  audioBytesPerSecond,
+  audioExportBitrate,
+  audioFormatInfo,
   EXPORT_FRAME_RATES,
   EXPORT_RESOLUTIONS,
   exportSize,
@@ -30,7 +35,7 @@ import type { ExportStage } from '../../engine/export/exporter';
 import { ASPECT_RATIOS } from '../../utils/canvas';
 import { longestEmptyGap, sequenceDuration } from '../../engine/timelineModel';
 import { formatBytes, formatDuration } from '../../utils/format';
-import type { AspectRatio, ExportPreset, ExportResolution, ExportVideoCodec, FrameRate } from '../../types';
+import type { AspectRatio, AudioExportFormat, ExportOutput, ExportPreset, ExportResolution, ExportVideoCodec, FrameRate } from '../../types';
 import { Dialog } from '../controls/Dialog';
 import { Button } from '../controls/Button';
 import { Select } from '../controls/Select';
@@ -45,6 +50,110 @@ const STAGE_LABEL: Record<ExportStage, string> = {
   finalize: 'Writing MP4 file',
   verify: 'Verifying output',
 };
+
+const AUDIO_STAGE_LABEL: Record<ExportStage, string> = {
+  prepare: 'Loading the audio encoder',
+  audio: 'Mixing audio',
+  video: 'Mixing audio',
+  finalize: 'Encoding the audio file',
+  verify: 'Verifying output',
+};
+
+/** True when the timeline has a video or audio clip (something that can make sound). */
+function useHasAudio() {
+  const clips = useProjectStore((s) => s.document.clips);
+  return useMediaStore((s) => Object.values(clips).some((c) => ['audio', 'video'].includes(s.items.find((m) => m.id === c.mediaId)?.kind ?? '')));
+}
+
+/** Video (MP4) or audio only (MP3 / M4A / WAV). */
+function OutputSwitch({ value }: { value: ExportOutput }) {
+  const options: { value: ExportOutput; label: string; icon: React.ReactNode }[] = [
+    { value: 'video', label: 'Video (MP4)', icon: <Film size={13} /> },
+    { value: 'audio', label: 'Audio only (MP3)', icon: <Music size={13} /> },
+  ];
+  return (
+    <div role="radiogroup" aria-label="Export type" className="grid grid-cols-2 gap-1.5" data-testid="export-output">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => setExportSettings({ output: o.value })}
+          className={cn(
+            'inline-flex items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-[12px] font-medium transition-colors',
+            value === o.value ? 'border-accent bg-accent-soft text-fg' : 'border-line-strong text-fg-muted hover:text-fg',
+          )}
+        >
+          {o.icon} {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AudioSettingsView() {
+  const doc = useProjectStore((s) => s.document);
+  const settings = useExportStore((s) => s.settings) ?? getExportSettings();
+  const hasAudio = useHasAudio();
+  const missing = useMediaStore((s) => Object.values(doc.clips).filter((c) => !c.text && s.items.find((m) => m.id === c.mediaId)?.status !== 'ready').length);
+  const duration = sequenceDuration(doc);
+  const tooLong = exportTooLongMessage(duration, longestEmptyGap(doc));
+  const fmt = audioFormatInfo(settings.audioFormat);
+  const isWav = fmt.value === 'wav';
+  const bitrate = audioExportBitrate(settings);
+  return (
+    <div className="space-y-4" data-testid="audio-export">
+      <OutputSwitch value="audio" />
+      <p className="-mt-2 text-[11px] text-fg-subtle">Saves only the sound of your timeline – music, voice and the audio of your videos, with all volume changes and effects.</p>
+      <div className="space-y-2.5">
+        <PropertyRow label="File name">
+          <div className="flex items-center gap-1">
+            <input
+              aria-label="Output file name"
+              className="field"
+              value={settings.fileName}
+              onChange={(e) => setExportSettings({ fileName: e.target.value })}
+              onBlur={(e) => setExportSettings({ fileName: safeFileName(e.target.value) })}
+            />
+            <span className="text-[11px] text-fg-subtle">.{fmt.ext}</span>
+          </div>
+        </PropertyRow>
+        <PropertyRow label="Format">
+          <Select<AudioExportFormat>
+            ariaLabel="Audio format"
+            value={fmt.value}
+            options={AUDIO_FORMATS.map((f) => ({ value: f.value, label: f.label }))}
+            onChange={(audioFormat) => setExportSettings({ audioFormat })}
+          />
+        </PropertyRow>
+        {!isWav && (
+          <PropertyRow label="Quality">
+            <Select<number>
+              ariaLabel="Audio quality"
+              value={bitrate}
+              options={AUDIO_EXPORT_BITRATES.map((b) => ({ value: b, label: `${b / 1000} kbps` }))}
+              onChange={(audioBitrate) => setExportSettings({ audioBitrate })}
+            />
+          </PropertyRow>
+        )}
+      </div>
+      <p className="-mt-1 text-[11px] text-fg-subtle">
+        {fmt.hint}
+        {!isWav && '. Quality: 128 kbps is enough for speech, 192 kbps is right for music, 320 kbps is the best.'}
+      </p>
+      <div className="space-y-1.5 rounded-md border border-line bg-panel-2 p-3" data-testid="export-summary">
+        <InfoRow label="Output" value={<span className="font-mono">{fmt.label} · {isWav ? '16-bit' : `${bitrate / 1000} kbps`} · 48 kHz stereo</span>} />
+        <InfoRow label="Duration" value={formatDuration(duration)} />
+        <InfoRow label="Estimated size" value={`≈ ${formatBytes(audioBytesPerSecond(fmt.value, bitrate) * duration)}`} />
+      </div>
+      {!hasAudio && Object.keys(doc.clips).length > 0 && <Warn>The timeline has no video or audio clips, so there is no sound to export.</Warn>}
+      {tooLong && <Warn>{tooLong}</Warn>}
+      {missing > 0 && <Warn>{missing} clip(s) have missing media and must be removed, or their files located (Media panel › Locate files), before exporting.</Warn>}
+      {Object.values(doc.clips).some((c) => c.reversed) && <p className="text-[11px] text-fg-subtle">Reversed clips are silent in the audio file (as in the preview).</p>}
+    </div>
+  );
+}
 
 const fmtClock = (s: number) => {
   const m = Math.floor(s / 60);
@@ -79,6 +188,7 @@ function SettingsView() {
 
   return (
     <div className="space-y-4">
+      <OutputSwitch value="video" />
       <div role="radiogroup" aria-label="Quality preset" className="grid grid-cols-4 gap-1.5">
         {PRESETS.map((p) => (
           <button
@@ -261,11 +371,13 @@ function ProgressView() {
   // ETA from the rendering stage's frame rate (the dominant stage).
   const eta = p > 0.15 && p < 1 ? (elapsed / p) * (1 - p) : null;
   const { width, height } = exportSize(aspect, settings.resolution);
+  const audioOnly = settings.output === 'audio';
+  const fmt = audioFormatInfo(settings.audioFormat);
   return (
     <div className="space-y-4" data-testid="export-progress">
       <div className="flex items-center gap-2 text-[12px]">
         <Loader2 size={14} className="animate-spin text-accent" />
-        <span>{progress ? STAGE_LABEL[progress.stage] : 'Starting…'}</span>
+        <span>{progress ? (audioOnly ? AUDIO_STAGE_LABEL : STAGE_LABEL)[progress.stage] : 'Starting…'}</span>
       </div>
       <div className="space-y-1.5">
         <div
@@ -291,7 +403,7 @@ function ProgressView() {
       <div className="space-y-1.5 rounded-md border border-line bg-panel-2 p-3">
         <InfoRow label="Elapsed" value={<span className="font-mono">{fmtClock(elapsed)}</span>} />
         <InfoRow label="Remaining" value={<span className="font-mono">{eta !== null ? `≈ ${fmtClock(eta)}` : '—'}</span>} />
-        <InfoRow label="Output" value={`${width} × ${height} · ${settings.frameRate} fps`} />
+        <InfoRow label="Output" value={audioOnly ? `${fmt.label} audio` : `${width} × ${height} · ${settings.frameRate} fps`} />
       </div>
       <p className="text-[11px] text-fg-subtle">You can keep editing other panels; don't close this tab until the export finishes.</p>
     </div>
@@ -305,11 +417,19 @@ function ResultView() {
       <div className="flex items-center gap-1.5 text-[12px] text-success">
         <CheckCircle2 size={14} /> Export complete and verified
       </div>
-      <video src={r.url} controls className="aspect-video w-full rounded-md bg-black" aria-label="Exported video" />
+      {r.kind === 'audio' ? (
+        <audio src={r.url} controls className="w-full" aria-label="Exported audio" />
+      ) : (
+        <video src={r.url} controls className="aspect-video w-full rounded-md bg-black" aria-label="Exported video" />
+      )}
       <div className="space-y-1.5 rounded-md border border-line bg-panel-2 p-3">
         <InfoRow label="File" value={r.fileName} />
         <InfoRow label="Size" value={formatBytes(r.size)} />
         <InfoRow label="Duration" value={`${r.duration.toFixed(2)} s`} />
+        {r.kind === 'audio' ? (
+          <InfoRow label="Format" value={r.audioCodec ?? ''} />
+        ) : (
+          <>
         <InfoRow label="Resolution" value={`${r.width} × ${r.height} · ${r.frameRate} fps`} />
         <InfoRow label="Codecs" value={`${r.videoCodec}${r.audioCodec ? ` + ${r.audioCodec}` : ' (no audio)'}`} />
         <InfoRow
@@ -320,6 +440,8 @@ function ResultView() {
             </span>
           }
         />
+          </>
+        )}
       </div>
       {r.audioSkipped.length > 0 && (
         <p className="text-[11px] text-fg-subtle">Silent in the export (as in the preview): {r.audioSkipped.map((s) => `${s.name} – ${s.reason}`).join('; ')}</p>
@@ -343,7 +465,9 @@ export function ExportDialog() {
   const close = () => useUiStore.getState().openDialog(null);
   const supported = !!caps?.video[settings.videoCodec].find((r) => r.resolution === settings.resolution)?.supported;
   const tooLong = useProjectStore((s) => !!exportTooLongMessage(sequenceDuration(s.document), { start: 0, length: 0 }));
-  const canExport = hasClips && supported && !tooLong && missingCount === 0 && !!settings.fileName.trim();
+  const audioOnly = settings.output === 'audio';
+  const hasAudio = useHasAudio();
+  const canExport = hasClips && (audioOnly ? hasAudio : supported) && !tooLong && missingCount === 0 && !!settings.fileName.trim();
   const size = useMemo(() => exportSize(aspect, settings.resolution), [aspect, settings.resolution]);
 
   let body: React.ReactNode;
@@ -383,21 +507,29 @@ export function ExportDialog() {
           </div>
         )}
         {status === 'cancelled' && <p className="mb-4 text-[11px] text-fg-muted">Export cancelled. Nothing was saved.</p>}
-        <SettingsView />
+        {audioOnly ? <AudioSettingsView /> : <SettingsView />}
       </>
     );
     footer = (
       <>
         <Button onClick={close}>Close</Button>
         <Button variant="primary" disabled={!canExport} onClick={() => void startExport()}>
-          <Film size={13} /> Export {size.width}×{size.height}
+          {audioOnly ? (
+            <>
+              <Music size={13} /> Export {audioFormatInfo(settings.audioFormat).label.split(' ')[0]}
+            </>
+          ) : (
+            <>
+              <Film size={13} /> Export {size.width}×{size.height}
+            </>
+          )}
         </Button>
       </>
     );
   }
   return (
     <Dialog title="Export" onClose={close} footer={footer} width={status === 'running' && exportAdsEnabled() ? 600 : 520}>
-      {!hasClips && status !== 'running' && !result ? <p className="mb-3 text-[11px] text-fg-muted">The timeline is empty – add clips to export a video.</p> : null}
+      {!hasClips && status !== 'running' && !result ? <p className="mb-3 text-[11px] text-fg-muted">The timeline is empty – add clips to export {audioOnly ? 'the audio' : 'a video'}.</p> : null}
       {body}
     </Dialog>
   );

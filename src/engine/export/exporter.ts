@@ -52,6 +52,8 @@ export interface ExportProgress {
 }
 
 export interface ExportResult {
+  /** 'audio': an audio-only export (MP3 / M4A / WAV); width, height and video codec are empty. */
+  kind?: 'video' | 'audio';
   blob: Blob;
   fileName: string;
   size: number;

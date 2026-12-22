@@ -1,4 +1,4 @@
-import type { AspectRatio, ExportPreset, ExportResolution, ExportSettings, ExportVideoCodec, FrameRate } from '../../types';
+import type { AspectRatio, AudioExportFormat, ExportPreset, ExportResolution, ExportSettings, ExportVideoCodec, FrameRate } from '../../types';
 import { aspectToNumber } from '../../utils/canvas';
 
 export const EXPORT_RESOLUTIONS: { value: ExportResolution; label: string; shortSide: number }[] = [
@@ -85,3 +85,22 @@ export function defaultExportSettings(projectName: string, fps: FrameRate, aspec
 export const safeFileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 80) || 'export';
 
 export const formatBitrate = (bps: number) => (bps >= 1e6 ? `${(bps / 1e6).toFixed(bps >= 10e6 ? 0 : 1)} Mbps` : `${Math.round(bps / 1e3)} kbps`);
+
+// ---- Audio-only export (MP3 / M4A / WAV) ----------------------------------------
+
+export const AUDIO_FORMATS: { value: AudioExportFormat; label: string; ext: string; mime: string; hint: string }[] = [
+  { value: 'mp3', label: 'MP3', ext: 'mp3', mime: 'audio/mpeg', hint: 'Plays everywhere – phones, cars, WhatsApp, music apps' },
+  { value: 'm4a', label: 'M4A (AAC)', ext: 'm4a', mime: 'audio/mp4', hint: 'Smaller than MP3 at the same quality – iPhone, iTunes, most players' },
+  { value: 'wav', label: 'WAV (lossless)', ext: 'wav', mime: 'audio/wav', hint: 'Uncompressed, best quality for further editing – large files' },
+];
+
+/** Bitrates offered for MP3 / M4A (WAV has none). */
+export const AUDIO_EXPORT_BITRATES = [128_000, 192_000, 256_000, 320_000];
+
+/** Bitrate of an audio-only export: the saved one if it is offered, else 192 kbps (the video presets use 96/160). */
+export const audioExportBitrate = (s: Pick<ExportSettings, 'audioBitrate'>) => (AUDIO_EXPORT_BITRATES.includes(s.audioBitrate) ? s.audioBitrate : 192_000);
+
+export const audioFormatInfo = (f: AudioExportFormat | undefined) => AUDIO_FORMATS.find((x) => x.value === (f ?? 'mp3'))!;
+
+/** Bytes per second of an audio export (WAV: 16-bit stereo 48 kHz). */
+export const audioBytesPerSecond = (f: AudioExportFormat | undefined, bitrate: number) => ((f ?? 'mp3') === 'wav' ? 48000 * 2 * 2 : bitrate / 8);

@@ -88,29 +88,34 @@ export async function startExport() {
   controller = new AbortController();
   useExportStore.setState({ status: 'running', error: null, progress: { stage: 'prepare', progress: 0, frame: 0, frames: 0 }, startedAt: performance.now() });
   window.addEventListener('beforeunload', onBeforeUnload);
-  track('export_start', { resolution: settings.resolution, fps: settings.frameRate, codec: settings.videoCodec });
+  const audioOnly = settings.output === 'audio';
+  // Audio-only exports are reported as resolution "audio" with the file format as codec.
+  const resolution = audioOnly ? 'audio' : settings.resolution;
+  const codec = audioOnly ? (settings.audioFormat ?? 'mp3') : settings.videoCodec;
+  track('export_start', { resolution, fps: audioOnly ? 0 : settings.frameRate, codec });
   try {
     await ensureMediaReadable();
-    const { runExport } = await import('../engine/export/exporter');
-    const result = await runExport({
+    const common = {
       doc: useProjectStore.getState().document,
       media: useMediaStore.getState().items,
       settings,
       signal: controller.signal,
-      audioCodec,
-      onProgress: (progress) => useExportStore.setState({ progress }),
-    });
+      onProgress: (progress: ExportProgress) => useExportStore.setState({ progress }),
+    };
+    const result = audioOnly
+      ? await (await import('../engine/export/audioExport')).runAudioExport(common)
+      : await (await import('../engine/export/exporter')).runExport({ ...common, audioCodec });
     useExportStore.setState({ status: 'done', result: { ...result, url: URL.createObjectURL(result.blob) } });
-    track('export_complete', { resolution: `${result.width}x${result.height}`, fps: result.frameRate, codec: result.videoCodec, seconds: Math.round(result.duration) });
+    track('export_complete', { resolution: audioOnly ? 'audio' : `${result.width}x${result.height}`, fps: result.frameRate, codec: audioOnly ? codec : result.videoCodec, seconds: Math.round(result.duration) });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       useExportStore.setState({ status: 'cancelled' });
-      track('export_cancelled', { resolution: settings.resolution });
+      track('export_cancelled', { resolution });
     } else {
       const message = err instanceof Error ? err.message : String(err);
       useExportStore.setState({ status: 'error', error: message });
       // Only the error text (no file names / project content); GA limits parameters to 100 characters.
-      track('export_failed', { resolution: settings.resolution, codec: settings.videoCodec, reason: message.replace(/["'][^"']*["']/g, '…').slice(0, 100) });
+      track('export_failed', { resolution, codec, reason: message.replace(/["'][^"']*["']/g, '…').slice(0, 100) });
     }
   } finally {
     controller = null;

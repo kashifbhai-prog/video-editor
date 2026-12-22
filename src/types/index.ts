@@ -363,7 +363,14 @@ export interface ExportSettings {
   audioBitrate: number;
   /** Without extension. */
   fileName: string;
+  /** 'audio': only the sound, as an MP3 / M4A / WAV file. Default 'video' (MP4). */
+  output?: ExportOutput;
+  /** Format of an audio-only export (default MP3). */
+  audioFormat?: AudioExportFormat;
 }
+
+export type ExportOutput = 'video' | 'audio';
+export type AudioExportFormat = 'mp3' | 'm4a' | 'wav';
 
 export type SidebarSection =
   | 'media'
