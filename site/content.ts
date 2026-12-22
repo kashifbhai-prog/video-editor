@@ -26,7 +26,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
   { slug: 'audio', group: 'Audio', title: 'Audio editing', summary: 'Volume, gain, normalize, fades, EQ, balance, noise reduction, extract audio and voice-over.', keywords: 'audio sound volume gain normalize fade equalizer eq bass treble balance pan noise reduction extract voice over record microphone music' },
   { slug: 'ai-captions', group: 'AI tools', title: 'Auto captions and subtitles', summary: 'Turn speech into editable, styled captions in English, Urdu and more – and import or export SRT files.', keywords: 'captions subtitles transcription speech to text whisper urdu english srt' },
   { slug: 'ai-tools', group: 'AI tools', title: 'AI tools: silence, enhancement, smart cuts, background, highlights', summary: 'Remove pauses, clean up voices, find scene changes, remove backgrounds and build highlight reels.', keywords: 'ai silence removal pauses enhance noise rnnoise voice loudness smart cuts scene detection duplicate background removal green screen summary highlights' },
-  { slug: 'export', group: 'Export & projects', title: 'Exporting your video', summary: 'Presets, resolution up to 4K, frame rate, H.264 / HEVC, bitrate, progress and download.', keywords: 'export render download mp4 h.264 hevc 4k 1080p 720p frame rate bitrate quality preset' },
+  { slug: 'export', group: 'Export & projects', title: 'Exporting your video', summary: 'Presets, resolution up to 4K, frame rate, H.264 / HEVC, bitrate, audio-only MP3 / M4A / WAV, progress and download.', keywords: 'export render download mp4 h.264 hevc 4k 1080p 720p frame rate bitrate quality preset mp3 m4a wav audio only extract sound video to mp3' },
   { slug: 'projects-and-storage', group: 'Export & projects', title: 'Projects, saving and storage', summary: 'Where your work is saved, autosave, project files and what clearing browser data does.', keywords: 'project save autosave storage browser indexeddb json backup restore' },
   { slug: 'keyboard-shortcuts', group: 'Reference', title: 'Keyboard shortcuts', summary: 'Every keyboard shortcut in one table.', keywords: 'keyboard shortcuts hotkeys keys' },
   { slug: 'troubleshooting', group: 'Reference', title: 'Troubleshooting and FAQ', summary: 'Supported browsers, performance tips, AI model downloads and privacy questions.', keywords: 'faq problem error browser chrome firefox safari slow memory gpu model download privacy' },
@@ -42,21 +42,32 @@ export interface SitePage {
  * Each lives at /<slug>/ (a folder with index.html, data-nav="tool"). They are linked from the
  * footer and from each other ({{moreTools}}), and listed in the sitemap.
  */
+export const TOOL_GROUPS = ['AI tools', 'Audio', 'Editing'] as const;
+
 export interface ToolPage {
   slug: string;
   /** Short name for links and cards. */
   title: string;
   /** One line for the cards that link to the page. */
   summary: string;
+  /** Section on the /tools/ index. */
+  group: (typeof TOOL_GROUPS)[number];
+  /** Also linked from the site footer (the footer keeps a short list). */
+  footer?: boolean;
 }
 
 export const TOOL_PAGES: ToolPage[] = [
-  { slug: 'free-video-editor-no-watermark', title: 'Free video editor – no watermark', summary: 'A complete online video editor: no sign-up, no watermark, MP4 export up to 4K.' },
-  { slug: 'add-subtitles-to-video', title: 'Add subtitles to video', summary: 'Generate captions from speech automatically, edit them and burn them in or save SRT.' },
-  { slug: 'urdu-subtitles', title: 'Urdu subtitles generator', summary: 'Turn Urdu speech into Urdu captions in Nastaliq script – free and in your browser.' },
-  { slug: 'remove-background-noise-from-video', title: 'Remove background noise', summary: 'Clean fan, traffic and hum out of a voice with AI noise removal – before/after preview.' },
-  { slug: 'remove-silence-from-video', title: 'Remove silence from video', summary: 'Find every pause in a talking video and cut them all at once, with captions in sync.' },
-  { slug: 'remove-video-background', title: 'Remove video background', summary: 'Remove the background behind a person – no green screen – and replace it with anything.' },
+  { slug: 'free-video-editor-no-watermark', group: 'Editing', footer: true, title: 'Free video editor – no watermark', summary: 'A complete online video editor: no sign-up, no watermark, MP4 export up to 4K.' },
+  { slug: 'add-subtitles-to-video', group: 'AI tools', footer: true, title: 'Add subtitles to video', summary: 'Generate captions from speech automatically, edit them and burn them in or save SRT.' },
+  { slug: 'video-to-mp3', group: 'Audio', footer: true, title: 'Video to MP3 converter', summary: 'Save the sound of any video as an MP3, M4A or WAV file – free, without uploading it.' },
+  { slug: 'urdu-subtitles', group: 'AI tools', footer: true, title: 'Urdu subtitles generator', summary: 'Turn Urdu speech into Urdu captions in Nastaliq script – free and in your browser.' },
+  { slug: 'remove-background-noise-from-video', group: 'Audio', footer: true, title: 'Remove background noise', summary: 'Clean fan, traffic and hum out of a voice with AI noise removal – before/after preview.' },
+  { slug: 'remove-silence-from-video', group: 'AI tools', title: 'Remove silence from video', summary: 'Find every pause in a talking video and cut them all at once, with captions in sync.' },
+  { slug: 'remove-video-background', group: 'AI tools', title: 'Remove video background', summary: 'Remove the background behind a person – no green screen – and replace it with anything.' },
+  { slug: 'make-video-vertical', group: 'Editing', footer: true, title: 'Make a video vertical (9:16)', summary: 'Turn a landscape video into a full-screen Short, Reel or TikTok in one click.' },
+  { slug: 'youtube-thumbnail-maker', group: 'Editing', title: 'YouTube thumbnail maker', summary: 'Pick the best frame of your video, add a bold title and save a 1280 × 720 thumbnail.' },
+  { slug: 'trim-video', group: 'Editing', title: 'Trim, cut and join videos', summary: 'Cut the start and end, remove mistakes from the middle and join several clips into one MP4.' },
+  { slug: 'change-video-speed', group: 'Editing', title: 'Change video speed / reverse', summary: 'Slow motion, fast forward from 0.25× to 4× with natural-sounding voice – or play it backwards.' },
 ];
 
 /**
@@ -96,6 +107,7 @@ export const BLOG_POSTS: BlogPost[] = [
 /** Pages listed in the sitemap (help articles, tool pages and blog posts are added separately). */
 export const SITE_PAGES: SitePage[] = [
   { path: '/', title: 'Home' },
+  { path: '/tools/', title: 'Free tools' },
   { path: '/blog/', title: 'Blog' },
   { path: '/help/', title: 'Help Center' },
   { path: '/about/', title: 'About' },
