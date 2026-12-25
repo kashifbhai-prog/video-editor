@@ -561,7 +561,7 @@ export function MobileSheetHost({ side }: { side?: boolean }) {
       break;
   }
   return (
-    <Sheet title={TITLES[sheet]} onClose={close} side={side} fill={fill}>
+    <Sheet title={TITLES[sheet]} onClose={close} side={side} fill={fill} raised={sheet === 'more'}>
       {body}
     </Sheet>
   );

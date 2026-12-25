@@ -17,6 +17,14 @@
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
 }
 
+/* The More menu: a step lighter than the editor so it clearly sits on top. */
+.m-sheet-raised {
+  background: #2c2e36;
+}
+:root[data-theme='light'] .m-sheet-raised {
+  background: #ffffff;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
