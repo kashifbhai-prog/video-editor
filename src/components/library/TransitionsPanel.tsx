@@ -17,7 +17,7 @@ import { GroupLabel, PanelHeader, PanelHint } from './PanelChrome';
 const CATEGORIES = ['Basic', 'Wipe', 'Motion', 'Blur'] as const;
 
 /** Two-panel demo: A (outgoing) underneath, B (incoming) animated on top while hovered. */
-function Demo({ def }: { def: TransitionDef }) {
+export function Demo({ def }: { def: TransitionDef }) {
   return (
     <div className="relative aspect-video overflow-hidden rounded-md bg-black">
       <div className={`absolute inset-0 bg-gradient-to-br from-[#4f8cff] to-[#22336b] ${def.type === 'fade' ? 'tr-demo tr-fade-out' : ''}`}>
