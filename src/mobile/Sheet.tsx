@@ -58,12 +58,14 @@ export function Sheet({ title, onClose, children, side, fill, raised }: SheetPro
         data-sheet-title={title}
         className={cn(
           'flex min-h-0 flex-col text-fg',
-          lifted ? 'm-sheet-raised' : 'bg-panel-2',
-          !side && (lifted ? 'max-h-[calc(100%-12px)] min-h-[min(55dvh,calc(100%-12px))]' : 'max-h-[62%]'),
+          // Every open tool: a step lighter than the editor, so it's clear it sits on top.
+          'm-sheet-raised',
+          // Portrait: at least half the screen (the zone starts under the top bar).
+          !side && 'pointer-events-auto max-h-[calc(100%-8px)]',
+          !side && (fill ? 'h-[min(55dvh,calc(100%-8px))]' : 'min-h-[min(50dvh,calc(100%-8px))]'),
           side
             ? cn('h-full w-full border-l border-line-strong', lifted && 'relative z-40 shadow-[-14px_0_40px_rgb(0_0_0/0.45)]')
             : 'absolute inset-x-0 bottom-0 z-30 rounded-t-2xl border-t border-line-strong shadow-[0_-14px_40px_rgb(0_0_0/0.45)] m-sheet-in',
-          fill && !side && 'h-[62%]',
         )}
       >
         {!side && (
@@ -78,7 +80,7 @@ export function Sheet({ title, onClose, children, side, fill, raised }: SheetPro
             aria-label="Done"
             data-testid="m-sheet-close"
             onClick={onClose}
-            className={cn('flex h-9 w-9 items-center justify-center rounded-full text-fg active:bg-hover', lifted ? 'bg-fg/10' : 'bg-panel-3')}
+            className={cn('flex h-9 w-9 items-center justify-center rounded-full text-fg active:bg-hover', 'bg-fg/10')}
           >
             <Check size={17} />
           </button>

@@ -7,7 +7,7 @@ import type { AspectRatio, ResolutionPreset } from '../types';
 import { cn } from '../utils/cn';
 import { LogoMark } from './MobileBars';
 import { importAndAdd } from './mobileActions';
-import { useMobileStore } from './mobileStore';
+import { BADGE_SPACE, useMobileStore } from './mobileStore';
 
 // ---------------------------------------------------------------------------
 // First step of a new (empty) project on a phone: choose the shape of the video
@@ -62,7 +62,10 @@ export function CanvasSetup({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="m-root fixed inset-0 z-40 flex flex-col overflow-y-auto bg-app text-fg landscape:flex-row" data-testid="m-canvas-setup">
+    <div
+      className={cn('m-root fixed inset-0 z-40 flex flex-col overflow-y-auto bg-app text-fg landscape:flex-row', BADGE_SPACE && 'm-badge')}
+      data-testid="m-canvas-setup"
+    >
       {/* Landscape: shapes on the left, options and buttons on the right. */}
       <div className="flex shrink-0 flex-col landscape:min-w-0 landscape:flex-1 landscape:overflow-y-auto landscape:pb-4">
         <div className="flex shrink-0 items-center gap-2 px-4 pt-4">

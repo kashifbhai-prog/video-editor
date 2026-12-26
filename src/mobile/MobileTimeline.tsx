@@ -52,7 +52,8 @@ function Ruler({ pps, length }: { pps: number; length: number }) {
   );
 }
 
-export function MobileTimeline() {
+/** `bottomInset`: px at the bottom covered by something floating (the Netlify badge). */
+export function MobileTimeline({ bottomInset = 0 }: { bottomInset?: number }) {
   const doc = useProjectStore((s) => s.document);
   const media = useMediaStore((s) => s.items);
   const zoom = useUiStore((s) => s.timelineZoom);
@@ -235,6 +236,29 @@ export function MobileTimeline() {
   const mainTrack = doc.tracks.find((t) => t.isMain);
   const mainEnd = mainTrack ? Math.max(0, ...(clipsByTrack.get(mainTrack.id) ?? []).map(clipEnd)) : 0;
 
+  // A short timeline (landscape) can't show every track: keep the main video
+  // track in view instead of the empty text/overlay rows above it.
+  const mainIndex = mainTrack ? doc.tracks.indexOf(mainTrack) : -1;
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || mainIndex < 0) return;
+    const fit = () => {
+      let top = RULER_H;
+      for (let i = 0; i < mainIndex; i++) top += ROW_GAP + ROW_H[doc.tracks[i].type];
+      const bottom = top + ROW_GAP + ROW_H.video + 4;
+      const visible = el.clientHeight - bottomInset;
+      // Never scroll the track's top under the sticky ruler: a whole track
+      // partly under the badge beats half a track.
+      if (bottom > el.scrollTop + visible) el.scrollTop = Math.min(bottom - visible, top + ROW_GAP - RULER_H);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+    // Only on layout changes, not on every edit: the user may have scrolled on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mainIndex, bottomInset]);
+
   return (
     <div ref={outerRef} className="relative h-full min-h-0 overflow-hidden bg-timeline" data-testid="m-timeline">
       <div
@@ -250,7 +274,7 @@ export function MobileTimeline() {
         className="no-scrollbar h-full overflow-auto overscroll-contain"
         data-testid="m-timeline-scroll"
       >
-        <div style={{ width: GUTTER + padLeft + laneW + padRight }} className="relative pb-3">
+        <div style={{ width: GUTTER + padLeft + laneW + padRight, paddingBottom: 12 + bottomInset }} className="relative">
           {/* Ruler */}
           <div className="sticky top-0 z-20 flex border-b border-line bg-timeline">
             <div className="sticky left-0 z-10 shrink-0 bg-timeline" style={{ width: GUTTER }} />
