@@ -4,11 +4,15 @@ import { useUiStore } from '../../store/uiStore';
 import { resetProject } from '../../services/projectService';
 import { Dialog } from '../controls/Dialog';
 import { Button } from '../controls/Button';
+import { isMobileLayout, useLandscape } from '../../mobile/mobileStore';
 
 /** Confirmation before "New project" wipes the current project (top bar button and Settings). */
 export function NewProjectDialog() {
   const close = () => useUiStore.getState().openDialog(null);
   const [busy, setBusy] = useState(false);
+  const landscape = useLandscape();
+  // Phone in portrait: the dialog is narrow, so the buttons just say No / Yes.
+  const short = isMobileLayout() && !landscape;
 
   const confirm = async () => {
     setBusy(true);
@@ -27,10 +31,10 @@ export function NewProjectDialog() {
       footer={
         <>
           <Button variant="ghost" onClick={close} disabled={busy} autoFocus>
-            No, keep my project
+            {short ? 'No' : 'No, keep my project'}
           </Button>
           <Button variant="danger" onClick={() => void confirm()} disabled={busy} data-testid="confirm-new-project">
-            Yes, start a new project
+            {short ? 'Yes' : 'Yes, start a new project'}
           </Button>
         </>
       }
