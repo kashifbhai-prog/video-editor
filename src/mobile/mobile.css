@@ -51,6 +51,15 @@
   }
 }
 
+/* The text clip's words are edited in the field at the top of its sheet. */
+.m-panel textarea[aria-label='Text content'] {
+  display: none;
+}
+/* A text clip's name follows its words, so the Name box would just repeat the field above. */
+.m-panel[data-text-clip] div:has(> div > input[aria-label='Clip name']) {
+  display: none;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }

@@ -136,6 +136,26 @@ function useCanvasSetup(): [boolean, () => void] {
   return [show, () => setDoneFor(projectId)];
 }
 
+/**
+ * A text added from the Text sheet goes straight to its words and styling
+ * ("Edit text"), selected, so the user can type right away.
+ */
+function useEditNewText() {
+  useEffect(() => {
+    const textIds = (doc: { clips: Record<string, { text?: unknown }> }) => new Set(Object.keys(doc.clips).filter((id) => doc.clips[id].text));
+    let known = textIds(useProjectStore.getState().document);
+    return useProjectStore.subscribe((state) => {
+      const now = textIds(state.document);
+      const added = [...now].filter((id) => !known.has(id));
+      known = now;
+      // Only for texts added from the Text sheet (not undo/redo or paste).
+      if (added.length !== 1 || useMobileStore.getState().sheet !== 'text') return;
+      useUiStore.getState().setSelection({ kind: 'clips', ids: added });
+      useMobileStore.setState({ sheet: 'edit' });
+    });
+  }, []);
+}
+
 /** After the shape screen with "Fill the frame": the first videos added cover the frame. */
 function useFillNextClips() {
   const clipCount = useProjectStore((s) => Object.keys(s.document.clips).length);
@@ -154,6 +174,7 @@ export default function MobileLayout() {
   const landscape = useLandscape();
   const [setup, closeSetup] = useCanvasSetup();
   useFillNextClips();
+  useEditNewText();
   // A finished tool closes when the user starts something else (e.g. selecting a clip).
   const selection = useUiStore((s) => s.selection);
   useEffect(() => {

@@ -214,7 +214,12 @@ export function MobileTimeline({ bottomInset = 0 }: { bottomInset?: number }) {
   /** Taps: on a clip select it, on empty space clear the selection. */
   const onLaneClick = (e: React.MouseEvent) => {
     const clipEl = (e.target as HTMLElement).closest<HTMLElement>('[data-clip-id]');
-    if (clipEl?.dataset.clipId) selectClips([clipEl.dataset.clipId]);
+    const id = clipEl?.dataset.clipId;
+    if (id) {
+      selectClips([id]);
+      // Tapping a text clip opens its words, ready to edit.
+      if (useProjectStore.getState().document.clips[id]?.text && useMobileStore.getState().sheet !== 'edit') useMobileStore.getState().openSheet('edit');
+    }
     else useUiStore.getState().setSelection({ kind: 'none' });
   };
 

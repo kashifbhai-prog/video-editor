@@ -24,14 +24,11 @@ function isPhoneDevice(): boolean {
 /**
  * The live site shows Netlify's floating "Powered by Netlify" badge at the
  * bottom right (it can't be turned off on our plan). The phone layout keeps
- * that corner free so the badge never covers buttons. The dev server shows a
- * stand-in badge (src/devBadge.ts) so this is visible locally too; ?nobadge
- * turns both off.
+ * that corner free so the badge never covers buttons. Kept on local servers
+ * too (where there is no badge) so the layout matches the live site;
+ * ?nobadge turns it off.
  */
-export const BADGE_SPACE =
-  typeof location !== 'undefined' &&
-  !new URLSearchParams(location.search).has('nobadge') &&
-  (import.meta.env.DEV || !/^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(location.hostname));
+export const BADGE_SPACE = typeof location === 'undefined' || !new URLSearchParams(location.search).has('nobadge');
 
 export function isMobileLayout(): boolean {
   try {
