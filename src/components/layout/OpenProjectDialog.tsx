@@ -4,11 +4,15 @@ import { useUiStore } from '../../store/uiStore';
 import { openProjectFile, usePendingProjectFile } from '../../services/projectService';
 import { Dialog } from '../controls/Dialog';
 import { Button } from '../controls/Button';
+import { isMobileLayout, useLandscape } from '../../mobile/mobileStore';
 
 /** Confirmation before an opened project file replaces the current project. */
 export function OpenProjectDialog() {
   const { file, fileName } = usePendingProjectFile();
   const [busy, setBusy] = useState(false);
+  const landscape = useLandscape();
+  // Phone in portrait: the dialog is narrow, so the buttons just say No / Yes.
+  const short = isMobileLayout() && !landscape;
   const close = () => {
     usePendingProjectFile.setState({ file: null, fileName: '' });
     useUiStore.getState().openDialog(null);
@@ -32,10 +36,10 @@ export function OpenProjectDialog() {
       footer={
         <>
           <Button variant="ghost" onClick={close} disabled={busy} autoFocus>
-            No, keep my project
+            {short ? 'No' : 'No, keep my project'}
           </Button>
           <Button variant="danger" onClick={() => void confirm()} disabled={busy || !file} data-testid="confirm-open-project">
-            Yes, open it
+            {short ? 'Yes' : 'Yes, open it'}
           </Button>
         </>
       }

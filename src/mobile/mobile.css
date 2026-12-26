@@ -25,6 +25,41 @@
   background: #ffffff;
 }
 
+/*
+ * Room for Netlify's floating badge (bottom right, ~40px tall, 16px from the
+ * edges) on the live site, see BADGE_SPACE. Portrait: the whole layout ends
+ * above it. Landscape: the timeline can scroll its tracks above it (its
+ * bottomInset), and an open tool panel stops above it.
+ */
+.m-badge[data-orientation='portrait'] {
+  padding-bottom: 64px;
+}
+.m-badge[data-orientation='portrait'] .m-sheet-zone {
+  bottom: 64px;
+}
+.m-badge[data-orientation='landscape'] .m-badge-sheet {
+  bottom: 64px;
+}
+@media (orientation: portrait) {
+  .m-badge[data-testid='m-canvas-setup'] {
+    padding-bottom: 64px;
+  }
+}
+@media (orientation: landscape) {
+  .m-badge[data-testid='m-canvas-setup'] > * {
+    padding-bottom: 64px;
+  }
+}
+
+/* The text clip's words are edited in the field at the top of its sheet. */
+.m-panel textarea[aria-label='Text content'] {
+  display: none;
+}
+/* A text clip's name follows its words, so the Name box would just repeat the field above. */
+.m-panel[data-text-clip] div:has(> div > input[aria-label='Clip name']) {
+  display: none;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }

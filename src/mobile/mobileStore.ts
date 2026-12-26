@@ -21,6 +21,15 @@ function isPhoneDevice(): boolean {
  * Whether the editor opens in the phone layout. `?layout=mobile` / `?layout=desktop`
  * overrides the detection for this tab (handy for testing on a computer).
  */
+/**
+ * The live site shows Netlify's floating "Powered by Netlify" badge at the
+ * bottom right (it can't be turned off on our plan). The phone layout keeps
+ * that corner free so the badge never covers buttons. Kept on local servers
+ * too (where there is no badge) so the layout matches the live site;
+ * ?nobadge turns it off.
+ */
+export const BADGE_SPACE = typeof location === 'undefined' || !new URLSearchParams(location.search).has('nobadge');
+
 export function isMobileLayout(): boolean {
   try {
     const forced = new URLSearchParams(location.search).get('layout');

@@ -447,13 +447,14 @@ export function updateTextStyle(clipId: string, patch: Partial<TextStyle>, coale
   project().updateClip(clipId, { text: { ...clip.text, style: { ...clip.text.style, ...patch } } }, coalesceKey);
 }
 
-export function updateTextContent(clipId: string, content: string) {
+/** `coalesceKey`: live typing (mobile) merges into one undo step. */
+export function updateTextContent(clipId: string, content: string, coalesceKey?: string) {
   const clip = getClip(clipId);
   if (!clip?.text) return;
   const name = content.split('\n')[0].slice(0, 40) || 'Text';
   // Keep a custom clip name; follow the text while the name is still derived from it.
   const derived = clip.name === (clip.text.content.split('\n')[0].slice(0, 40) || 'Text');
-  project().updateClip(clipId, { text: { ...clip.text, content }, ...(derived ? { name } : {}) });
+  project().updateClip(clipId, { text: { ...clip.text, content }, ...(derived ? { name } : {}) }, coalesceKey);
 }
 
 // ---- Stickers & overlays ---------------------------------------------------------------------

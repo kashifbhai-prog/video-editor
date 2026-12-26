@@ -64,21 +64,23 @@ export function MobilePlayer({ className, style }: { className?: string; style?:
       <div className="relative" style={{ width: display.width, height: display.height }}>
         <canvas ref={canvasRef} width={pixelSize.width} height={pixelSize.height} className="block h-full w-full" />
         {!empty && <TransformOverlay displayWidth={display.width} displayHeight={display.height} />}
-        {empty && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
-            <button
-              type="button"
-              data-testid="m-import-empty"
-              onClick={() => void importAndAdd()}
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-[14px] font-semibold text-white active:bg-accent-hover"
-            >
-              <Upload size={17} />
-              Add video or photos
-            </button>
+      </div>
+      {empty && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
+          <button
+            type="button"
+            data-testid="m-import-empty"
+            onClick={() => void importAndAdd()}
+            className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-5 text-[14px] font-semibold text-white shadow-lg active:bg-accent-hover"
+          >
+            <Upload size={17} />
+            Add video or photos
+          </button>
+          <div className="whitespace-nowrap rounded-lg bg-black/60 px-1">
             <SampleVideoButton variant="player" />
           </div>
-        )}
-      </div>
+        </div>
+      )}
       {mode === 'source' && (
         <button
           type="button"

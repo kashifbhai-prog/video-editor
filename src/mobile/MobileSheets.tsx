@@ -10,7 +10,7 @@ import type { FrameRate } from '../types';
 import type { TransitionType } from '../types';
 import { useUiStore } from '../store/uiStore';
 import { useMediaStore } from '../store/mediaStore';
-import { applyTransition, applyTransitionToAllCuts, fitClip, setReversed, setSpeed } from '../services/advancedEditing';
+import { applyTransition, applyTransitionToAllCuts, fitClip, setReversed, setSpeed, updateTextContent } from '../services/advancedEditing';
 import { requestOpenProject, saveProject } from '../services/projectService';
 import { openFilePicker } from '../utils/filePicker';
 import { toggleTheme, useTheme } from '../utils/theme';
@@ -475,6 +475,45 @@ function MoreSheet() {
   );
 }
 
+/**
+ * The words of a text clip, at the top of its sheet. Every keystroke shows on
+ * the video and the timeline straight away (one undo step for a burst of
+ * typing). The starter words are selected on focus, so typing replaces them.
+ */
+function TextContentField({ clipId }: { clipId: string }) {
+  const content = useProjectStore((s) => s.document.clips[clipId]?.text?.content ?? '');
+  const [draft, setDraft] = useState(content);
+  const [focused, setFocused] = useState(false);
+  // Follow outside changes (undo, editing on the video) while not typing here.
+  const shown = focused ? draft : content;
+  return (
+    <div className="shrink-0 px-4 pb-3">
+      <textarea
+        aria-label="Text"
+        data-testid="m-text-input"
+        dir="auto"
+        rows={2}
+        value={shown}
+        placeholder="Type your text"
+        onFocus={(e) => {
+          setDraft(content);
+          setFocused(true);
+          const el = e.currentTarget;
+          requestAnimationFrame(() => el.select());
+        }}
+        onChange={(e) => {
+          const v = e.target.value;
+          setDraft(v);
+          // An empty box keeps the last words on the video until something is typed.
+          if (v.trim()) updateTextContent(clipId, v, `m-text-${clipId}`);
+        }}
+        onBlur={() => setFocused(false)}
+        className="block w-full resize-none rounded-xl border border-line-strong bg-app px-3 py-2.5 text-[16px] leading-snug text-fg outline-none focus:border-accent"
+      />
+    </div>
+  );
+}
+
 /** The open tool's sheet (bottom sheet in portrait, side panel in landscape). */
 export function MobileSheetHost({ side }: { side?: boolean }) {
   const sheet = useMobileStore((s) => s.sheet);
@@ -536,9 +575,12 @@ export function MobileSheetHost({ side }: { side?: boolean }) {
       break;
     case 'edit':
       body = (
-        <div className="m-panel h-full min-h-0 flex-1">
-          <PropertiesPanel />
-        </div>
+        <>
+          {clipId && clips[clipId]?.text && <TextContentField key={clipId} clipId={clipId} />}
+          <div className="m-panel h-full min-h-0 flex-1" data-text-clip={clipId && clips[clipId]?.text ? '' : undefined}>
+            <PropertiesPanel />
+          </div>
+        </>
       );
       break;
     case 'speed':
@@ -561,7 +603,7 @@ export function MobileSheetHost({ side }: { side?: boolean }) {
       break;
   }
   return (
-    <Sheet title={TITLES[sheet]} onClose={close} side={side} fill={fill} raised={sheet === 'more'}>
+    <Sheet title={sheet === 'edit' && clipId && clips[clipId]?.text ? 'Edit text' : TITLES[sheet]} onClose={close} side={side} fill={fill} raised={sheet === 'more'}>
       {body}
     </Sheet>
   );
