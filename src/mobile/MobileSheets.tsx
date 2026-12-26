@@ -487,12 +487,12 @@ function TextContentField({ clipId }: { clipId: string }) {
   // Follow outside changes (undo, editing on the video) while not typing here.
   const shown = focused ? draft : content;
   return (
-    <div className="shrink-0 px-4 pb-3">
+    <div className="min-w-0 flex-1">
       <textarea
         aria-label="Text"
         data-testid="m-text-input"
         dir="auto"
-        rows={2}
+        rows={1}
         value={shown}
         placeholder="Type your text"
         onFocus={(e) => {
@@ -508,7 +508,7 @@ function TextContentField({ clipId }: { clipId: string }) {
           if (v.trim()) updateTextContent(clipId, v, `m-text-${clipId}`);
         }}
         onBlur={() => setFocused(false)}
-        className="block w-full resize-none rounded-xl border border-line-strong bg-app px-3 py-2.5 text-[16px] leading-snug text-fg outline-none focus:border-accent"
+        className="field-sizing-content block max-h-[4.6em] min-h-10 w-full resize-none rounded-xl border border-line-strong bg-app px-3 py-2 text-[16px] leading-snug text-fg outline-none focus:border-accent"
       />
     </div>
   );
@@ -525,6 +525,7 @@ export function MobileSheetHost({ side }: { side?: boolean }) {
   const clipId = selection.kind === 'clips' && selection.ids.length === 1 && clips[selection.ids[0]] ? selection.ids[0] : null;
   // Clip sheets close by themselves when their clip goes away (deleted, undone).
   if ((sheet === 'speed' || sheet === 'volume' || sheet === 'edit') && !clipId) return null;
+  const textClip = sheet === 'edit' && clipId && clips[clipId]?.text ? clipId : null;
 
   const fill = !['speed', 'volume', 'shorts', 'more', 'cut', 'canvas'].includes(sheet);
   let body: ReactNode = null;
@@ -576,7 +577,6 @@ export function MobileSheetHost({ side }: { side?: boolean }) {
     case 'edit':
       body = (
         <>
-          {clipId && clips[clipId]?.text && <TextContentField key={clipId} clipId={clipId} />}
           <div className="m-panel h-full min-h-0 flex-1" data-text-clip={clipId && clips[clipId]?.text ? '' : undefined}>
             <PropertiesPanel />
           </div>
@@ -603,7 +603,15 @@ export function MobileSheetHost({ side }: { side?: boolean }) {
       break;
   }
   return (
-    <Sheet title={sheet === 'edit' && clipId && clips[clipId]?.text ? 'Edit text' : TITLES[sheet]} onClose={close} side={side} fill={fill} raised={sheet === 'more'}>
+    <Sheet
+      title={textClip ? 'Edit text' : TITLES[sheet]}
+      // Editing text: the text box takes the heading's place, so the settings below get the room.
+      header={textClip ? <TextContentField key={textClip} clipId={textClip} /> : undefined}
+      onClose={close}
+      side={side}
+      fill={fill}
+      raised={sheet === 'more'}
+    >
       {body}
     </Sheet>
   );

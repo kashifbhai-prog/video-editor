@@ -46,51 +46,36 @@ export function ActionWheel({ className }: { className?: string }) {
           { id: 'effects', label: 'Effects', icon: Sparkles, run: () => openSheet('effects'), active: sheet === 'effects' },
         ];
 
-  // Sizes follow the circle (phones differ a lot). Each button is a box of
-  // icon + label; its far corner must stay inside the circle, and its near
-  // edge must clear the ring around play.
-  const R = size / 2;
-  const n = items.length;
-  const few = n <= 4;
-  const font = few ? 11 : 9;
-  const labelH = font + 3;
-  let play = Math.round(Math.max(34, Math.min(48, size * (few ? 0.22 : 0.19))));
-  let hub = play / 2 + 4; // keep-clear radius around play
-  // Start at the top (with four: top, right, bottom, left — labels stay clear of play).
-  const start = -90;
-  const angle = (i: number) => ((start + (360 / n) * i) * Math.PI) / 180;
-  // Rough label width (tight sans at this size) — enough to keep labels apart.
-  const labelW = (t: string) => t.length * font * 0.56 + 2;
-  let btn = few ? 40 : 34;
-  let radius = 0;
-  let itemW = 0;
-  // Try the largest buttons first; if nothing fits, make play smaller and try again.
-  outer: for (; play >= 30; play -= 4, hub = play / 2 + 4)
-  for (btn = few ? 40 : 34; btn >= 22; btn -= 2) {
-    itemW = Math.max(btn, few ? 52 : 46);
-    const itemH = btn + labelH;
-    radius = R - Math.hypot(itemW / 2, itemH / 2) - 4;
-    if (radius - itemH / 2 < hub) continue;
-    // Icon and label boxes of every button; none may touch another button's.
-    const boxes = items.map((it, i) => {
-      const cx = radius * Math.cos(angle(i));
-      const top = radius * Math.sin(angle(i)) - itemH / 2;
-      const lw = labelW(it.label);
-      // The icon itself is ~60% of its (finger-sized) box: measure what shows.
-      const pad = btn * 0.2;
-      const iconTop = top + pad;
-      const labelTop = top + btn + 3;
-      return [
-        [cx - btn / 2 + pad, iconTop, cx + btn / 2 - pad, iconTop + btn - pad * 2],
-        [cx - lw / 2, labelTop, cx + lw / 2, labelTop + font],
-      ];
-    });
-    const hit = (p: number[], q: number[]) => p[0] < q[2] + 2 && q[0] < p[2] + 2 && p[1] < q[3] + 2 && q[1] < p[3] + 2;
-    const clash = boxes.some((bi, i) => boxes.some((bj, j) => j > i && bi.some((p) => bj.some((q) => hit(p, q)))));
-    // …nor reach into the ring around play.
-    const nearHub = boxes.some((bi) => bi.some(([x0, y0, x1, y1]) => Math.hypot(Math.max(x0, 0, -x1), Math.max(y0, 0, -y1)) < hub + 2));
-    if (!clash && !nearHub) break outer;
-  }
+  // Real label sizes: phones with a bigger system font draw text larger than
+  // its CSS size, so measure the labels instead of guessing.
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [metrics, setMetrics] = useState<{ w: number[]; h: number } | null>(null);
+  const labelKey = items.map((it) => it.label).join('|');
+  useLayoutEffect(() => {
+    const el = measureRef.current;
+    if (!el) return;
+    const spans = Array.from(el.children) as HTMLElement[];
+    const measure = () => {
+      // Measure the glyphs themselves (they reach past a tight line box).
+      const rects = spans.map((sp) => {
+        const r = document.createRange();
+        r.selectNodeContents(sp);
+        return r.getBoundingClientRect();
+      });
+      const w = rects.map((r) => r.width);
+      const h = Math.max(MEASURE_PX, ...rects.map((r) => r.height));
+      setMetrics((m) => (m && m.h === h && m.w.join() === w.join() ? m : { w, h }));
+    };
+    measure();
+    // Font settings can change while open (or web fonts load late): measure again.
+    const ro = new ResizeObserver(measure);
+    spans.forEach((sp) => ro.observe(sp));
+    return () => ro.disconnect();
+  }, [labelKey]);
+
+  const lay = layoutWheel(size, items.length, metrics ?? { w: items.map((it) => it.label.length * MEASURE_PX * 0.56), h: MEASURE_PX * 1.2 });
+  const { R, play, btn, radius, itemW, font, labels } = lay;
+  const angle = (i: number) => ((START + (360 / items.length) * i) * Math.PI) / 180;
 
   return (
     <div ref={boxRef} className={cn('relative flex min-h-0 items-center justify-center', className)} data-testid="m-wheel">
@@ -117,6 +102,7 @@ export function ActionWheel({ className }: { className?: string }) {
                   it.danger ? 'text-danger' : 'text-fg',
                 )}
                 style={{ left: x, top: y, width: itemW, fontSize: font }}
+                title={labels ? undefined : it.label}
               >
                 <span
                   className={cn(
@@ -127,14 +113,71 @@ export function ActionWheel({ className }: { className?: string }) {
                 >
                   <it.icon size={Math.round(btn * 0.6)} />
                 </span>
-                <span className="mt-[3px] whitespace-nowrap" style={{ height: font }}>
-                  {it.label}
-                </span>
+                {labels && (
+                  <span className="mt-[3px] whitespace-nowrap leading-none">{it.label}</span>
+                )}
               </button>
             );
           })}
         </div>
       )}
+      <div ref={measureRef} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 font-medium leading-none tracking-tight">
+        {items.map((it) => (
+          <span key={it.id} className="absolute whitespace-nowrap" style={{ fontSize: MEASURE_PX }}>
+            {it.label}
+          </span>
+        ))}
+      </div>
     </div>
   );
+}
+
+const MEASURE_PX = 10;
+// Start at the top (with four: top, right, bottom, left — labels stay clear of play).
+const START = -90;
+
+/**
+ * Sizes follow the circle (phones differ a lot). Each button is a box of icon +
+ * label; its far corner must stay inside the circle, no box may touch another,
+ * and all must keep well clear of play so play stays easy to tap. Tries big
+ * icons and labels first, then smaller, then icons without labels.
+ * `m` holds label widths and line height measured at MEASURE_PX.
+ */
+function layoutWheel(size: number, n: number, m: { w: number[]; h: number }) {
+  const R = size / 2;
+  const few = n <= 4;
+  const angle = (i: number) => ((START + (360 / n) * i) * Math.PI) / 180;
+  const fonts = few ? [11, 10, 9, 8] : [9, 8];
+  const tries: { font: number; labels: boolean }[] = [...fonts.map((font) => ({ font, labels: true })), { font: 9, labels: false }];
+  const maxPlay = Math.round(Math.max(34, Math.min(48, size * (few ? 0.22 : 0.19))));
+  let last = { R, play: 30, btn: 22, radius: Math.max(0, R - 20), itemW: 30, font: 9, labels: false };
+  for (const { font, labels } of tries) {
+    const k = font / MEASURE_PX;
+    const lh = labels ? m.h * k : 0;
+    const gap = labels ? 3 : 0;
+    for (let play = maxPlay; play >= 30; play -= 4) {
+      const hub = play / 2 + 10; // generous keep-clear ring so play is easy to hit
+      for (let btn = few ? 40 : 34; btn >= 24; btn -= 2) {
+        const lws = m.w.map((w) => (labels ? w * k + 2 : 0));
+        const itemW = Math.max(btn, ...lws);
+        const itemH = btn + gap + lh;
+        const radius = R - Math.hypot(itemW / 2, itemH / 2) - 3;
+        last = { R, play, btn, radius, itemW, font, labels };
+        if (radius - itemH / 2 < hub) continue;
+        const boxes = lws.map((lw, i) => {
+          const cx = radius * Math.cos(angle(i));
+          const top = radius * Math.sin(angle(i)) - itemH / 2;
+          const pad = btn * 0.2; // the icon itself is ~60% of its finger-sized box
+          const out = [[cx - btn / 2 + pad, top + pad, cx + btn / 2 - pad, top + btn - pad]];
+          if (labels) out.push([cx - lw / 2, top + btn + gap, cx + lw / 2, top + itemH]);
+          return out;
+        });
+        const hit = (p: number[], q: number[]) => p[0] < q[2] + 4 && q[0] < p[2] + 4 && p[1] < q[3] + 4 && q[1] < p[3] + 4;
+        const clash = boxes.some((bi, i) => boxes.some((bj, j) => j > i && bi.some((p) => bj.some((q) => hit(p, q)))));
+        const nearHub = boxes.some((bi) => bi.some(([x0, y0, x1, y1]) => Math.hypot(Math.max(x0, 0, -x1), Math.max(y0, 0, -y1)) < hub));
+        if (!clash && !nearHub) return last;
+      }
+    }
+  }
+  return last;
 }

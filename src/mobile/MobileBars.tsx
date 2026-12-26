@@ -120,14 +120,18 @@ export function ExportButton({ wide }: { wide?: boolean }) {
     <button
       type="button"
       data-testid="m-export"
+      aria-label="Export"
+      title="Export"
       onClick={() => openDialog('export')}
       className={cn(
-        'flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 text-[14px] font-semibold text-white active:bg-accent-hover',
+        // Icon only; while exporting it shows the progress instead.
+        'flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent text-[13px] font-semibold text-white active:bg-accent-hover',
+        progress !== null && 'px-2.5',
         wide && 'w-full',
       )}
     >
-      <Download size={17} />
-      {progress !== null ? `${Math.floor(progress * 100)}%` : 'Export'}
+      <Download size={19} />
+      {progress !== null && `${Math.floor(progress * 100)}%`}
     </button>
   );
 }

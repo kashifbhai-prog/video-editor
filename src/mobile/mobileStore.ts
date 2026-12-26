@@ -105,7 +105,16 @@ export function useLandscape(): boolean {
   const get = () => window.innerWidth > window.innerHeight;
   const [landscape, setLandscape] = useState(get);
   useEffect(() => {
-    const on = () => setLandscape(get());
+    let width = window.innerWidth;
+    const on = () => {
+      // The on-screen keyboard only makes the page shorter. On a phone held
+      // upright that can leave it wider than tall; switching layout then would
+      // drop the text box being typed in (and close the keyboard). Turning the
+      // phone always changes the width, so only a width change counts while typing.
+      if (window.innerWidth === width && isTyping()) return;
+      width = window.innerWidth;
+      setLandscape(get());
+    };
     window.addEventListener('resize', on);
     window.addEventListener('orientationchange', on);
     return () => {
@@ -114,4 +123,11 @@ export function useLandscape(): boolean {
     };
   }, []);
   return landscape;
+}
+
+function isTyping(): boolean {
+  const el = document.activeElement as HTMLElement | null;
+  if (!el) return false;
+  if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+  return el.tagName === 'INPUT' && !['button', 'checkbox', 'radio', 'range', 'color', 'file', 'submit', 'reset'].includes((el as HTMLInputElement).type);
 }
