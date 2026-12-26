@@ -41,6 +41,7 @@ import { Button } from '../controls/Button';
 import { Select } from '../controls/Select';
 import { InfoRow, PropertyRow } from '../properties/PropertySection';
 import { cn } from '../../utils/cn';
+import { isMobileLayout } from '../../mobile/mobileStore';
 import { ExportAd, exportAdsEnabled } from './ExportAd';
 
 const STAGE_LABEL: Record<ExportStage, string> = {
@@ -312,10 +313,18 @@ function SettingsView() {
           <Loader2 size={12} className="animate-spin" /> Checking encoder support…
         </p>
       )}
-      {caps && !caps.webCodecs && (
-        <Warn>This browser has no WebCodecs video encoder, so it cannot render video files. Use a recent Chrome, Edge or Safari 16.4+ / Firefox 130+.</Warn>
-      )}
-      {resSupport && !resSupport.supported && <Warn>{resSupport.reason}. Choose a lower resolution or the other codec.</Warn>}
+      {caps &&
+        !caps.webCodecs &&
+        (window.isSecureContext ? (
+          <Warn>This browser has no WebCodecs video encoder, so it cannot render video files. Use a recent Chrome, Edge or Safari 16.4+ / Firefox 130+.</Warn>
+        ) : (
+          // Browsers only offer their video encoder on https:// (or localhost) pages.
+          <Warn>
+            Video export needs a secure page. This one was opened over plain http (address {location.host}), so the browser turns its video encoder off. Open
+            it over https://, or as localhost.
+          </Warn>
+        ))}
+      {caps?.webCodecs && resSupport && !resSupport.supported && <Warn>{resSupport.reason}. Choose a lower resolution or the other codec.</Warn>}
       {hasAudio && caps?.audioCodec === 'opus' && (
         <Warn>
           This browser can only save the sound as Opus. Some players and apps (Windows Media Player, WhatsApp, Instagram) play such files without sound. For
@@ -456,6 +465,7 @@ export function ExportDialog() {
   const caps = useExportStore((s) => s.capabilities);
   const settings = useExportStore((s) => s.settings) ?? getExportSettings();
   const result = useExportStore((s) => s.result);
+  const phone = isMobileLayout();
   const hasClips = useProjectStore((s) => Object.keys(s.document.clips).length > 0);
   const aspect = useProjectStore((s) => s.document.canvas.aspectRatio);
   const missingCount = useMediaStore((s) => {
@@ -486,15 +496,21 @@ export function ExportDialog() {
     body = <ResultView />;
     footer = (
       <>
-        <Button onClick={() => clearExportResult()}>
-          <RotateCcw size={13} /> Export again
+        <Button onClick={() => clearExportResult()} className={cn(phone && 'h-10! whitespace-nowrap px-4! text-[14px]!')}>
+          <RotateCcw size={phone ? 16 : 13} /> Export again
         </Button>
         <a
           href={result.url}
           download={result.fileName}
-          className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent px-3 text-[12px] font-medium text-white hover:bg-accent-hover"
+          title={`Download ${result.fileName}`}
+          aria-label={`Download ${result.fileName}`}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-md bg-accent px-3 font-medium text-white hover:bg-accent-hover',
+            phone ? 'h-10 whitespace-nowrap rounded-lg px-4 text-[14px]' : 'h-7 text-[12px]',
+          )}
         >
-          <Download size={13} /> Download {result.fileName}
+          {/* On a phone the file name doesn't fit; it is shown in the details above. */}
+          <Download size={phone ? 16 : 13} /> {phone ? 'Download' : `Download ${result.fileName}`}
         </a>
       </>
     );

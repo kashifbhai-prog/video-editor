@@ -94,10 +94,12 @@ function Landscape() {
                   <button
                     type="button"
                     data-testid="m-act-done"
+                    aria-label="Done"
+                    title="Done"
                     onClick={() => useUiStore.getState().setSelection({ kind: 'none' })}
-                    className="inline-flex h-9 items-center gap-1 rounded-xl bg-panel-3 px-3 text-[13px] font-semibold active:bg-hover"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-panel-3 active:bg-hover"
                   >
-                    <Check size={16} /> Done
+                    <Check size={19} />
                   </button>
                 </div>
               ) : (

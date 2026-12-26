@@ -19,7 +19,7 @@ import { renderAudioMix } from './audioRender';
 import { exportSize, exportTooLongMessage } from './exportSettings';
 import { longestEmptyGap } from '../timelineModel';
 import { mediaBlob } from '../../store/mediaStore';
-import { fitAudioBitrate } from './capabilities';
+import { fitAudioBitrate, within } from './capabilities';
 import { matchPreviewColorSpace, retagFrame } from './colorMatch';
 import { FrameOrienter } from './orient';
 import { matteEngine } from '../ai/matte';
@@ -343,8 +343,10 @@ export async function runExport(opts: {
 
     // ---- Output -----------------------------------------------------------------
     const codec = settings.videoCodec;
-    const hardware = await canEncodeVideo(codec, { width, height, frameRate: fps, bitrate: settings.videoBitrate, hardwareAcceleration: 'prefer-hardware' }).catch(() => false);
-    const softwareOk = hardware || (await canEncodeVideo(codec, { width, height, frameRate: fps, bitrate: settings.videoBitrate }).catch(() => false));
+    // Time-limited: some phone browsers never answer. No answer to the first check
+    // means "no hardware"; no answer to the second means "unknown, just try it".
+    const hardware = await within(canEncodeVideo(codec, { width, height, frameRate: fps, bitrate: settings.videoBitrate, hardwareAcceleration: 'prefer-hardware' }), false);
+    const softwareOk = hardware || (await within(canEncodeVideo(codec, { width, height, frameRate: fps, bitrate: settings.videoBitrate }), true));
     if (!softwareOk) throw new ExportError(`This browser cannot encode ${codec === 'avc' ? 'H.264' : 'HEVC'} at ${width}×${height}. Choose another resolution or codec.`);
 
     output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });

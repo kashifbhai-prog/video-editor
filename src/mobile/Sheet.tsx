@@ -12,6 +12,8 @@ interface SheetProps {
   fill?: boolean;
   /** Menu-style sheet: at least half the screen, a lighter surface and a dimmed backdrop. */
   raised?: boolean;
+  /** Shown in the header instead of the title (e.g. the text box when editing text). */
+  header?: ReactNode;
 }
 
 /**
@@ -19,7 +21,7 @@ interface SheetProps {
  * visible above it), or fills the right-hand column in landscape. Drag the
  * grab handle down to close.
  */
-export function Sheet({ title, onClose, children, side, fill, raised }: SheetProps) {
+export function Sheet({ title, onClose, children, side, fill, raised, header }: SheetProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   const onGrab = (e: React.PointerEvent) => {
@@ -73,14 +75,14 @@ export function Sheet({ title, onClose, children, side, fill, raised }: SheetPro
             <span className="h-1.5 w-10 rounded-full bg-line-strong" />
           </div>
         )}
-        <div className={cn('flex shrink-0 items-center justify-between px-4', side ? 'h-12' : 'h-10')}>
-          <h2 className="text-[16px] font-semibold">{title}</h2>
+        <div className={cn('flex shrink-0 items-center justify-between px-4', header ? 'gap-2 py-2' : side ? 'h-12' : 'h-10')}>
+          {header ?? <h2 className="text-[16px] font-semibold">{title}</h2>}
           <button
             type="button"
             aria-label="Done"
             data-testid="m-sheet-close"
             onClick={onClose}
-            className={cn('flex h-9 w-9 items-center justify-center rounded-full text-fg active:bg-hover', 'bg-fg/10')}
+            className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg active:bg-hover', 'bg-fg/10')}
           >
             <Check size={17} />
           </button>
