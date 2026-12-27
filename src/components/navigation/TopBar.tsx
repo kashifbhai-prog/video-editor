@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useExportStore } from '../../services/exportService';
-import { CircleHelp, Download, FilePlus2, FolderOpen, MessageSquareText, Moon, PanelRight, Redo2, Save, Settings, Sun, Undo2 } from 'lucide-react';
+import { CircleHelp, Download, Heart, FilePlus2, FolderOpen, MessageSquareText, Moon, PanelRight, Redo2, Save, Settings, Sun, Undo2 } from 'lucide-react';
 import { toggleTheme, useTheme } from '../../utils/theme';
 import { selectCanRedo, selectCanUndo, useProjectStore } from '../../store/projectStore';
 import { useUiStore } from '../../store/uiStore';
@@ -13,6 +13,7 @@ import { Tooltip } from '../controls/Tooltip';
 import { ProjectNameEditor } from './ProjectNameEditor';
 import { cn } from '../../utils/cn';
 import logoUrl from '../../assets/logo.jpg';
+import { openSupportPage } from '../../utils/support';
 
 function BrandMark() {
   // The logo is drawn on black: "screen" blending makes the black blend into the top bar.
@@ -117,6 +118,16 @@ export function TopBar() {
         <div className="mr-2 hidden lg:block">
           <SaveStatus />
         </div>
+        <Tooltip label="Support Cutistic on Patreon (opens in a new tab)">
+          <button
+            type="button"
+            onClick={openSupportPage}
+            className="mr-1 inline-flex h-7 items-center gap-1.5 rounded-md border border-[#f472b6]/40 bg-[#f472b6]/15 px-2.5 text-[12px] font-semibold text-fg transition-colors hover:bg-[#f472b6]/25"
+          >
+            <Heart size={14} strokeWidth={2} className="fill-current text-[#f472b6]" />
+            <span className="hidden sm:inline">Support</span>
+          </button>
+        </Tooltip>
         <Tooltip label="Report an issue or send a suggestion">
           <button
             type="button"

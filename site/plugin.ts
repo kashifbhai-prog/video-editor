@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { BLOG_POSTS, HELP_ARTICLES, HELP_GROUPS, SITE_PAGES, TOOL_GROUPS, TOOL_PAGES, type BlogPost } from './content';
+import { BLOG_POSTS, HELP_ARTICLES, HELP_GROUPS, SITE_PAGES, SUPPORT_URL, TOOL_GROUPS, TOOL_PAGES, type BlogPost } from './content';
 
 // ---------------------------------------------------------------------------
 // Website build plugin. Each page is a small HTML file holding only its own
 // content (<html data-layout="site" data-title=… data-description=…>); this
 // plugin wraps it in the shared <head> (SEO, social cards, favicon), header,
 // footer, help sidebar, consent bootstrap, Google Analytics and AdSense.
-// It also writes robots.txt, sitemap.xml and (with an AdSense id) ads.txt.
+// It also writes robots.txt, sitemap.xml, llms.txt and (with an AdSense id) ads.txt.
 //
 // Settings come from environment variables (see .env.example):
 //   VITE_SITE_URL        public address, e.g. https://www.cutistic.app
@@ -34,6 +34,8 @@ const ICON = {
   menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+  // Heart: the sign people know for "support this creator".
+  heart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
   search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
 };
 
@@ -70,6 +72,7 @@ function header(nav: string): string {
       ${link('/contact/', 'Contact', 'contact')}
     </nav>
     <div class="header-actions">
+      <a href="${SUPPORT_URL}" target="_blank" rel="noopener" class="btn btn-sm btn-support" aria-label="Support Cutistic on Patreon" title="Support Cutistic on Patreon">${ICON.heart}<span class="support-label">Support</span></a>
       <a href="/editor/" class="btn btn-primary btn-sm">Open editor ${ICON.arrow}</a>
       <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" data-menu-toggle>${ICON.menu}</button>
     </div>
@@ -114,6 +117,7 @@ function footer(): string {
       <a href="/privacy/">Privacy Policy</a>
       <a href="/terms/">Terms of Use</a>
       <a href="/licenses/">Open-source licenses</a>
+      <a href="${SUPPORT_URL}" target="_blank" rel="noopener" class="footer-support">${ICON.heart} Support Cutistic</a>
       <button type="button" class="link-button" data-cookie-settings hidden>Cookie settings</button>
     </div>
   </div>
@@ -393,6 +397,57 @@ function sitemap(s: SiteSettings): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(entry).join('\n')}\n</urlset>\n`;
 }
 
+/**
+ * llms.txt (https://llmstxt.org): a plain summary of the site for AI assistants
+ * and AI search, built from the same lists as the sitemap, so new tool pages,
+ * articles and help pages appear here automatically.
+ */
+function llmsTxt(s: SiteSettings): string {
+  const base = s.siteUrl.replace(/\/$/, '');
+  const link = (title: string, path: string, note?: string) => `- [${title}](${base}${path})${note ? `: ${note}` : ''}`;
+  return [
+    '# Cutistic',
+    '',
+    '> Cutistic is a free online video editor that runs entirely in the web browser. No sign-up, no watermark and no upload: videos are edited and exported on the user\'s own device. It has a multi-track timeline, text, transitions, effects, AI auto captions (English, Urdu and more), silence removal, noise removal, background removal and MP4 export up to 4K. It works on desktop and on phones.',
+    '',
+    'Key facts:',
+    '',
+    '- Price: free. No account, no watermark on exported videos.',
+    '- Privacy: media files stay on the device; nothing is uploaded to a server for editing or export.',
+    '- AI features (captions, noise removal, background removal, silence removal) run locally in the browser.',
+    '- Export: MP4 (H.264 / HEVC) up to 4K, or audio only (MP3, M4A, WAV).',
+    '- Works best in a recent Chrome or Edge; Safari and Firefox are supported with some limits.',
+    '',
+    '## Main pages',
+    '',
+    link('Open the editor', '/editor/', 'start editing straight away, nothing to install'),
+    link('Home', '/', 'what Cutistic does and how it works'),
+    link('All free tools', '/tools/'),
+    link('Help Center', '/help/'),
+    link('About', '/about/'),
+    '',
+    '## Free tools',
+    '',
+    ...TOOL_PAGES.map((t) => link(t.title, `/${t.slug}/`, t.summary)),
+    '',
+    '## Help articles',
+    '',
+    ...HELP_ARTICLES.map((a) => link(a.title, `/help/${a.slug}/`, a.summary)),
+    '',
+    '## Blog guides',
+    '',
+    ...BLOG_POSTS.map((p) => link(p.title, `/blog/${p.slug}/`, p.summary)),
+    '',
+    '## Optional',
+    '',
+    link('Privacy Policy', '/privacy/'),
+    link('Terms of Use', '/terms/'),
+    link('Open-source licenses', '/licenses/'),
+    link('Contact', '/contact/'),
+    '',
+  ].join('\n');
+}
+
 const robots = (s: SiteSettings) => `User-agent: *\nAllow: /\n\nSitemap: ${s.siteUrl.replace(/\/$/, '')}/sitemap.xml\n`;
 /** ads.txt: authorises Google to sell ads on this domain (publisher id without "ca-"). */
 const adsTxt = (s: SiteSettings) => `google.com, ${s.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`;
@@ -435,6 +490,7 @@ export function cutisticSite(s: SiteSettings): Plugin {
       server.middlewares.use((req, res, next) => {
         const u = req.url?.split('?')[0];
         if (u === '/robots.txt') return void res.end(robots(s));
+        if (u === '/llms.txt') return void (res.setHeader('content-type', 'text/plain; charset=utf-8'), res.end(llmsTxt(s)));
         if (u === '/sitemap.xml') return void (res.setHeader('content-type', 'application/xml'), res.end(sitemap(s)));
         if (u === '/ads.txt' && s.adsenseClient) return void res.end(adsTxt(s));
         if (u === '/editor') return void (res.statusCode = 301, res.setHeader('location', '/editor/'), res.end());
@@ -444,6 +500,7 @@ export function cutisticSite(s: SiteSettings): Plugin {
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots(s) });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(s) });
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(s) });
       if (s.adsenseClient) this.emitFile({ type: 'asset', fileName: 'ads.txt', source: adsTxt(s) });
     },
   };

@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   Gauge,
+  Heart,
   ImagePlus,
   MoreHorizontal,
   Music,
@@ -28,6 +29,7 @@ import { deleteSelection, duplicateSelection, splitSelectedAtPlayhead } from '..
 import { nextAdjacent, prevAdjacent } from '../services/advancedEditing';
 import { cn } from '../utils/cn';
 import logoUrl from '../assets/logo.jpg';
+import { openSupportPage } from '../utils/support';
 import { useMobileStore, type MobileSheet } from './mobileStore';
 
 // ---------------------------------------------------------------------------
@@ -98,6 +100,22 @@ export function UndoButton() {
   );
 }
 
+/** Heart: opens Cutistic's Patreon (Supporter payment page) in a new tab. */
+export function SupportButton() {
+  return (
+    <button
+      type="button"
+      aria-label="Support Cutistic"
+      title="Support Cutistic"
+      data-testid="m-support"
+      onClick={openSupportPage}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f472b6]/15 text-[#f472b6] active:bg-[#f472b6]/30"
+    >
+      <Heart size={20} className="fill-current" />
+    </button>
+  );
+}
+
 export function MoreButton() {
   const openSheet = useMobileStore((s) => s.openSheet);
   return (
@@ -142,6 +160,7 @@ export function MobileTopBar() {
       <LogoMark />
       <div className="mx-1 h-6 w-px shrink-0 bg-line" />
       <ProjectTitle className="flex-1" />
+      <SupportButton />
       <UndoButton />
       <MoreButton />
       <ExportButton />

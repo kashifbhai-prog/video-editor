@@ -195,6 +195,30 @@ a:hover {
   color: var(--fg);
   background: var(--panel-2);
 }
+/* "Support" (Patreon): the heart in pink so it stands out; just the icon on phones. */
+.btn-support,
+.btn-support:visited {
+  gap: 6px;
+  color: var(--fg);
+  /* A light pink tint so the button stands out from the header. */
+  background: rgb(244 114 182 / 0.14);
+  border-color: rgb(244 114 182 / 0.4);
+}
+.btn-support svg,
+.footer-support svg {
+  color: #f472b6;
+  flex-shrink: 0;
+}
+.btn-support:hover {
+  color: var(--fg);
+  background: rgb(244 114 182 / 0.24);
+  border-color: rgb(244 114 182 / 0.6);
+}
+.footer-support {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
 .header-actions {
   display: flex;
   align-items: center;
@@ -1197,6 +1221,13 @@ kbd {
     height: 36px;
     padding: 0 12px;
     font-size: 13px;
+  }
+  .header-actions .btn-support {
+    width: 36px;
+    padding: 0;
+  }
+  .support-label {
+    display: none;
   }
   .grid-3,
   .grid-2 {

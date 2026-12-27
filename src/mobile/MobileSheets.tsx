@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Ban, CircleHelp, FilePlus2, Play, Wand2, FolderOpen, Monitor, MessageSquareText, Moon, Redo2, Rewind, Save, Settings, Sun, Upload, VolumeX } from 'lucide-react';
+import { Ban, CircleHelp, FilePlus2, Heart, Play, Wand2, FolderOpen, Monitor, MessageSquareText, Moon, Redo2, Rewind, Save, Settings, Sun, Upload, VolumeX } from 'lucide-react';
 import { maxTransitionDuration, selectCanRedo, transitionBlocker, useProjectStore } from '../store/projectStore';
 import { previewEngine } from '../engine/previewEngine';
 import { DEFAULT_TRANSITION_DURATION, MIN_TRANSITION_DURATION, TRANSITIONS } from '../engine/catalog';
@@ -14,6 +14,7 @@ import { applyTransition, applyTransitionToAllCuts, fitClip, setReversed, setSpe
 import { requestOpenProject, saveProject } from '../services/projectService';
 import { openFilePicker } from '../utils/filePicker';
 import { toggleTheme, useTheme } from '../utils/theme';
+import { openSupportPage } from '../utils/support';
 import { MediaLibrary } from '../components/media/MediaLibrary';
 import { TextPanel } from '../components/library/TextPanel';
 import { EffectsPanel } from '../components/library/EffectsPanel';
@@ -470,6 +471,7 @@ function MoreSheet() {
       <MoreRow icon={MessageSquareText} label="Send feedback" onClick={then(() => openDialog('feedback'))} />
       <MoreRow icon={Settings} label="Settings" onClick={then(() => openDialog('settings'))} />
       <MoreRow icon={CircleHelp} label="Help Center" onClick={() => window.open('/help/', '_blank', 'noopener')} />
+      <MoreRow icon={Heart} label="Support Cutistic" onClick={openSupportPage} />
       <MoreRow icon={Monitor} label="Use the desktop layout" onClick={() => switchLayout('desktop')} />
     </div>
   );
