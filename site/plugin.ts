@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { BLOG_POSTS, HELP_ARTICLES, HELP_GROUPS, SITE_PAGES, SUPPORT_URL, TOOL_GROUPS, TOOL_PAGES, type BlogPost } from './content';
+import { BLOG_POSTS, HELP_ARTICLES, HELP_GROUPS, SITE_PAGES, SUPPORT_ONCE_URL, SUPPORT_URL, TOOL_GROUPS, TOOL_PAGES, type BlogPost } from './content';
 
 // ---------------------------------------------------------------------------
 // Website build plugin. Each page is a small HTML file holding only its own
@@ -72,7 +72,13 @@ function header(nav: string): string {
       ${link('/contact/', 'Contact', 'contact')}
     </nav>
     <div class="header-actions">
-      <a href="${SUPPORT_URL}" target="_blank" rel="noopener" class="btn btn-sm btn-support" aria-label="Support Cutistic on Patreon" title="Support Cutistic on Patreon">${ICON.heart}<span class="support-label">Support</span></a>
+      <div class="support-menu">
+        <button type="button" class="btn btn-sm btn-support" aria-label="Support Cutistic on Patreon" title="Support Cutistic on Patreon" aria-haspopup="menu" aria-expanded="false" data-support-toggle>${ICON.heart}<span class="support-label">Support</span></button>
+        <div class="support-dropdown" role="menu" aria-label="Support Cutistic" hidden>
+          <a role="menuitem" href="${SUPPORT_URL}" target="_blank" rel="noopener">${ICON.heart}<span><strong>Support $3 / month</strong><small>Become a Supporter on Patreon</small></span></a>
+          <a role="menuitem" href="${SUPPORT_ONCE_URL}" target="_blank" rel="noopener">${ICON.heart}<span><strong>One-time $3</strong><small>Support once, no membership</small></span></a>
+        </div>
+      </div>
       <a href="/editor/" class="btn btn-primary btn-sm">Open editor ${ICON.arrow}</a>
       <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" data-menu-toggle>${ICON.menu}</button>
     </div>
@@ -117,7 +123,8 @@ function footer(): string {
       <a href="/privacy/">Privacy Policy</a>
       <a href="/terms/">Terms of Use</a>
       <a href="/licenses/">Open-source licenses</a>
-      <a href="${SUPPORT_URL}" target="_blank" rel="noopener" class="footer-support">${ICON.heart} Support Cutistic</a>
+      <a href="${SUPPORT_URL}" target="_blank" rel="noopener" class="footer-support">${ICON.heart} Support Cutistic ($3/month)</a>
+      <a href="${SUPPORT_ONCE_URL}" target="_blank" rel="noopener" class="footer-support">${ICON.heart} One-time support ($3)</a>
       <button type="button" class="link-button" data-cookie-settings hidden>Cookie settings</button>
     </div>
   </div>

@@ -108,6 +108,8 @@ export const BLOG_POSTS: BlogPost[] = [
 
 /** Where the "Support Cutistic" buttons lead: the Patreon "Supporter" tier's payment page. Also set in src/utils/support.ts. */
 export const SUPPORT_URL = 'https://www.patreon.com/checkout/Cutistic?rid=30414157';
+/** One-time $3 support (a post sold on Patreon). Also in src/utils/support.ts. */
+export const SUPPORT_ONCE_URL = 'https://www.patreon.com/Cutistic/posts/support-cutistic-179563345';
 
 /** Pages listed in the sitemap (help articles, tool pages and blog posts are added separately). */
 export const SITE_PAGES: SitePage[] = [

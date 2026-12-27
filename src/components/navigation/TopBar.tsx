@@ -13,7 +13,7 @@ import { Tooltip } from '../controls/Tooltip';
 import { ProjectNameEditor } from './ProjectNameEditor';
 import { cn } from '../../utils/cn';
 import logoUrl from '../../assets/logo.jpg';
-import { openSupportPage } from '../../utils/support';
+import { useSupportMenu } from '../controls/SupportMenu';
 
 function BrandMark() {
   // The logo is drawn on black: "screen" blending makes the black blend into the top bar.
@@ -67,6 +67,7 @@ function ThemeToggle() {
 }
 
 export function TopBar() {
+  const support = useSupportMenu();
   // Visible while an export runs in the background (dialog hidden).
   const exportProgress = useExportStore((st) => (st.status === 'running' ? (st.progress?.progress ?? 0) : null));
   const canUndo = useProjectStore(selectCanUndo);
@@ -118,16 +119,21 @@ export function TopBar() {
         <div className="mr-2 hidden lg:block">
           <SaveStatus />
         </div>
-        <Tooltip label="Support Cutistic on Patreon (opens in a new tab)">
+        <Tooltip label="Support Cutistic on Patreon – monthly or one-time">
           <button
             type="button"
-            onClick={openSupportPage}
+            aria-haspopup="menu"
+            aria-expanded={support.open}
+            data-testid="support-button"
+            onClick={support.toggle}
+            onPointerDown={support.onPointerDown}
             className="mr-1 inline-flex h-7 items-center gap-1.5 rounded-md border border-[#f472b6]/40 bg-[#f472b6]/15 px-2.5 text-[12px] font-semibold text-fg transition-colors hover:bg-[#f472b6]/25"
           >
             <Heart size={14} strokeWidth={2} className="fill-current text-[#f472b6]" />
             <span className="hidden sm:inline">Support</span>
           </button>
         </Tooltip>
+        {support.menu}
         <Tooltip label="Report an issue or send a suggestion">
           <button
             type="button"

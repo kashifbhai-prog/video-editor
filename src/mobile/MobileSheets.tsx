@@ -14,7 +14,7 @@ import { applyTransition, applyTransitionToAllCuts, fitClip, setReversed, setSpe
 import { requestOpenProject, saveProject } from '../services/projectService';
 import { openFilePicker } from '../utils/filePicker';
 import { toggleTheme, useTheme } from '../utils/theme';
-import { openSupportPage } from '../utils/support';
+import { openSupportOncePage, openSupportPage } from '../utils/support';
 import { MediaLibrary } from '../components/media/MediaLibrary';
 import { TextPanel } from '../components/library/TextPanel';
 import { EffectsPanel } from '../components/library/EffectsPanel';
@@ -471,7 +471,8 @@ function MoreSheet() {
       <MoreRow icon={MessageSquareText} label="Send feedback" onClick={then(() => openDialog('feedback'))} />
       <MoreRow icon={Settings} label="Settings" onClick={then(() => openDialog('settings'))} />
       <MoreRow icon={CircleHelp} label="Help Center" onClick={() => window.open('/help/', '_blank', 'noopener')} />
-      <MoreRow icon={Heart} label="Support Cutistic" onClick={openSupportPage} />
+      <MoreRow icon={Heart} label="Support Cutistic ($3/month)" onClick={openSupportPage} />
+      <MoreRow icon={Heart} label="One-time support ($3)" onClick={openSupportOncePage} />
       <MoreRow icon={Monitor} label="Use the desktop layout" onClick={() => switchLayout('desktop')} />
     </div>
   );

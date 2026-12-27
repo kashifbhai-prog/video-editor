@@ -12,7 +12,7 @@ import { MobilePlayer, PlayerControls, TimeLabel, FullscreenButton } from './Mob
 import { ActionWheel } from './ActionWheel';
 import { Check } from 'lucide-react';
 import { MobileTimeline } from './MobileTimeline';
-import { ClipActionBar, ExportButton, LogoMark, MobileTopBar, MoreButton, ProjectTitle, ToolBar, UndoButton, useClipActions } from './MobileBars';
+import { ClipActionBar, ExportButton, LogoMark, MobileTopBar, MoreButton, ProjectTitle, SupportButton, ToolBar, UndoButton, useClipActions } from './MobileBars';
 import { MobileSheetHost } from './MobileSheets';
 import { BADGE_SPACE, useLandscape, useMobileStore } from './mobileStore';
 import { cn } from '../utils/cn';
@@ -105,6 +105,7 @@ function Landscape() {
               ) : (
                 <ProjectTitle className="min-w-0 flex-1" />
               )}
+              <SupportButton compact />
               <UndoButton />
               <MoreButton />
               <ExportButton />
