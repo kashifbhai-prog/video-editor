@@ -195,6 +195,134 @@ a:hover {
   color: var(--fg);
   background: var(--panel-2);
 }
+/* Just the heart where space is tight: upright phones, and tablet widths where the
+   full menu is shown. Landscape phones (menu collapsed) and desktops show "Support". */
+@media (max-width: 480px), (min-width: 761px) and (max-width: 1100px) {
+  .header-actions .btn-support {
+    width: 36px;
+    padding: 0;
+  }
+  .support-label {
+    display: none;
+  }
+}
+/* Very narrow phones: drop the arrow and tighten the gaps so everything fits. */
+@media (max-width: 400px) {
+  .header-inner {
+    gap: 12px;
+  }
+  .header-inner .header-actions {
+    gap: 6px;
+  }
+  .header-actions .btn-primary svg {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .header-inner .logo-img {
+    height: 26px;
+  }
+  .header-actions .btn-primary {
+    padding: 0 10px;
+  }
+}
+/* Tablet widths with the full menu: slightly tighter links so the Support heart fits. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .nav-link {
+    padding: 8px 8px;
+    font-size: 14px;
+  }
+  .main-nav {
+    gap: 2px;
+  }
+}
+/* Support menu: monthly or one-time. */
+.support-menu {
+  position: relative;
+}
+.support-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: 290px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+.support-dropdown[hidden] {
+  display: none;
+}
+.support-dropdown a,
+.support-dropdown a:visited {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--fg);
+}
+.support-dropdown a:hover,
+.support-dropdown a:focus-visible {
+  background: rgb(244 114 182 / 0.14);
+}
+.support-dropdown svg {
+  color: #f472b6;
+  flex-shrink: 0;
+}
+.support-dropdown span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.support-dropdown strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.support-dropdown small {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+/* Phones: the heart sits mid-header, so the menu spans the screen under the header. */
+@media (max-width: 480px) {
+  .support-menu {
+    position: static;
+  }
+  .support-dropdown {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+/* "Support" (Patreon): the heart in pink so it stands out; just the icon on phones. */
+.btn-support,
+.btn-support:visited {
+  gap: 6px;
+  color: var(--fg);
+  /* A light pink tint so the button stands out from the header. */
+  background: rgb(244 114 182 / 0.14);
+  border-color: rgb(244 114 182 / 0.4);
+}
+.btn-support svg,
+.footer-support svg {
+  color: #f472b6;
+  flex-shrink: 0;
+}
+.btn-support:hover {
+  color: var(--fg);
+  background: rgb(244 114 182 / 0.24);
+  border-color: rgb(244 114 182 / 0.6);
+}
+.footer-support {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
 .header-actions {
   display: flex;
   align-items: center;

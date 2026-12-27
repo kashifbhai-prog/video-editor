@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Cpu, Download, FileJson, Film, Loader2, Music, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Cpu, Download, FileJson, Film, Heart, Loader2, Music, RotateCcw, X } from 'lucide-react';
 import { useUiStore } from '../../store/uiStore';
 import { useProjectStore } from '../../store/projectStore';
 import { useMediaStore } from '../../store/mediaStore';
@@ -41,8 +41,59 @@ import { Button } from '../controls/Button';
 import { Select } from '../controls/Select';
 import { InfoRow, PropertyRow } from '../properties/PropertySection';
 import { cn } from '../../utils/cn';
-import { isMobileLayout } from '../../mobile/mobileStore';
+import { isMobileLayout, useLandscape } from '../../mobile/mobileStore';
 import { ExportAd, exportAdsEnabled } from './ExportAd';
+import { openSupportOncePage, openSupportPage } from '../../utils/support';
+
+/** Shown after Download: a thank-you with a gentle ask to support the project on Patreon (monthly or once). */
+function SupportThanks({ audio, onClose }: { audio: boolean; onClose: () => void }) {
+  const phone = isMobileLayout();
+  // A sideways phone is short: no big heart, and the two buttons side by side.
+  const landscape = useLandscape();
+  const short = phone && landscape;
+  const btn = phone ? 'h-11! text-[14px]!' : 'h-9! text-[13px]!';
+  const go = (open: () => void) => () => {
+    open();
+    onClose();
+  };
+  return (
+    <Dialog
+      title="Download started"
+      onClose={onClose}
+      width={420}
+      footer={
+        <Button onClick={onClose} className={cn(phone && 'h-10! px-4! text-[14px]!')} data-testid="thanks-close">
+          Close
+        </Button>
+      }
+    >
+      <div className="flex flex-col items-center gap-3 py-1 text-center" data-testid="support-thanks">
+        {!short && (
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f472b6]/15">
+            <Heart size={24} className="fill-current text-[#f472b6]" />
+          </div>
+        )}
+        <p className="text-[15px] font-semibold">Your {audio ? 'audio file' : 'video'} is on its way! 🎉</p>
+        <p className="text-[12px] leading-relaxed text-fg-muted">
+          If Cutistic saved you some time today, a small <span className="font-medium text-fg">$3 a month</span> (or a one-time <span className="font-medium text-fg">$3</span>) on Patreon helps keep it running and growing.
+          Thank you! 💖
+        </p>
+        <div className={cn('mt-1 flex w-full gap-2', short ? 'flex-row' : 'flex-col')}>
+          <Button
+            data-testid="thanks-support"
+            onClick={go(openSupportPage)}
+            className={cn('w-full justify-center border-[#f472b6]/50! bg-[#f472b6]/20! font-semibold text-fg! hover:bg-[#f472b6]/30!', btn)}
+          >
+            <Heart size={phone ? 16 : 14} className="fill-current text-[#f472b6]" /> Support $3 / month
+          </Button>
+          <Button data-testid="thanks-support-once" onClick={go(openSupportOncePage)} className={cn('w-full justify-center', btn)}>
+            <Heart size={phone ? 16 : 14} className="text-[#f472b6]" /> One-time $3
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
 
 const STAGE_LABEL: Record<ExportStage, string> = {
   prepare: 'Preparing media (demuxing & decoders)',
@@ -479,6 +530,7 @@ export function ExportDialog() {
   const hasAudio = useHasAudio();
   const canExport = hasClips && (audioOnly ? hasAudio : supported) && !tooLong && missingCount === 0 && !!settings.fileName.trim();
   const size = useMemo(() => exportSize(aspect, settings.resolution), [aspect, settings.resolution]);
+  const [thanks, setThanks] = useState(false);
 
   let body: React.ReactNode;
   let footer: React.ReactNode;
@@ -504,6 +556,8 @@ export function ExportDialog() {
           download={result.fileName}
           title={`Download ${result.fileName}`}
           aria-label={`Download ${result.fileName}`}
+          // The browser saves the file as usual; a moment later the thank-you appears.
+          onClick={() => window.setTimeout(() => setThanks(true), 300)}
           className={cn(
             'inline-flex items-center gap-1.5 rounded-md bg-accent px-3 font-medium text-white hover:bg-accent-hover',
             phone ? 'h-10 whitespace-nowrap rounded-lg px-4 text-[14px]' : 'h-7 text-[12px]',
@@ -547,6 +601,7 @@ export function ExportDialog() {
     <Dialog title="Export" onClose={close} footer={footer} width={status === 'running' && exportAdsEnabled() ? 600 : 520}>
       {!hasClips && status !== 'running' && !result ? <p className="mb-3 text-[11px] text-fg-muted">The timeline is empty – add clips to export {audioOnly ? 'the audio' : 'a video'}.</p> : null}
       {body}
+      {thanks && <SupportThanks audio={result?.fileName.toLowerCase().endsWith('.mp4') === false} onClose={() => setThanks(false)} />}
     </Dialog>
   );
 }

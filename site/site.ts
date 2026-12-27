@@ -20,6 +20,27 @@ document.querySelector<HTMLButtonElement>('[data-menu-toggle]')?.addEventListene
   (e.currentTarget as HTMLButtonElement).setAttribute('aria-expanded', String(open));
 });
 
+// ---- Support menu: monthly or one-time (Patreon) -------------------------------------
+const supportBtn = document.querySelector<HTMLButtonElement>('[data-support-toggle]');
+const supportMenu = document.querySelector<HTMLElement>('.support-dropdown');
+if (supportBtn && supportMenu) {
+  const setOpen = (open: boolean) => {
+    supportMenu.hidden = !open;
+    supportBtn.setAttribute('aria-expanded', String(open));
+  };
+  supportBtn.addEventListener('click', () => setOpen(supportMenu.hidden));
+  supportMenu.addEventListener('click', () => setOpen(false)); // a link was chosen
+  document.addEventListener('click', (e) => {
+    if (!supportMenu.hidden && !(e.target as Element).closest('.support-menu')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !supportMenu.hidden) {
+      setOpen(false);
+      supportBtn.focus();
+    }
+  });
+}
+
 // Help sidebar on small screens: the "Help Center home" row toggles the topic list.
 const side = document.querySelector<HTMLElement>('.help-sidebar');
 if (side && window.matchMedia('(max-width: 980px)').matches) {

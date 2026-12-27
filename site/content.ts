@@ -90,6 +90,8 @@ export interface BlogPost {
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+  { slug: 'change-video-background-without-green-screen', title: 'How to change your video background without a green screen', summary: 'Blur, recolour or replace the background behind you with AI – how it works, how to film for clean edges, and the settings step by step.', date: '2026-12-28', minutes: 7, image: 'editor-hero.webp', imageAlt: 'The Cutistic video editor with a video on the timeline' },
+  { slug: 'make-product-videos-for-online-shop', title: 'How to make product videos for your online shop (with just a phone)', summary: 'Light, background, the six shots every product needs, honest colours, price labels and the right format for Instagram, TikTok, WhatsApp and your shop.', date: '2026-12-28', minutes: 7, image: 'vertical-video.webp', imageAlt: 'A vertical 9:16 product video project in the editor' },
   { slug: 'add-background-music-that-ducks-under-voice', title: 'How to add background music that gets quieter when you speak', summary: 'Music you may use, how loud it should be, and auto-ducking: the music dips under the voice and comes back in the pauses – automatically.', date: '2026-12-21', minutes: 6, image: 'audio.webp', imageAlt: 'Audio settings of a music clip with volume, fades and equalizer' },
   { slug: 'make-youtube-thumbnail-from-video', title: 'How to make a YouTube thumbnail from your own video (free)', summary: 'Find the best frame, save it as a picture at 1280 × 720, add a bold title and upload it as a custom thumbnail – without Photoshop.', date: '2026-12-21', minutes: 6, image: 'text.webp', imageAlt: 'Text panel with title styles next to the video preview' },
   { slug: 'how-to-remove-background-noise-from-video', title: 'How to remove background noise from a video: a complete guide', summary: 'Fan hum, traffic, hiss and echo: find out which noise you have, which tool removes it and how strong to go without a robotic-sounding voice.', date: '2026-12-05', minutes: 7, image: 'audio.webp', imageAlt: 'Audio settings of a clip with volume, fades and equalizer' },
@@ -103,6 +105,11 @@ export const BLOG_POSTS: BlogPost[] = [
   { slug: 'edit-talking-head-videos', title: 'How to edit talking-head videos people actually watch to the end', summary: 'Jump cuts, removing pauses, punch-in zooms, B-roll and on-screen text: the editing habits that keep viewers watching.', date: '2026-11-27', minutes: 7, image: 'ai-silence.webp', imageAlt: 'Detected pauses shown as red bands on the timeline' },
   { slug: 'video-editing-terms-for-beginners', title: 'Video editing for beginners: 15 terms you need to know', summary: 'Timeline, track, trim, split, keyframe, aspect ratio, frame rate, bitrate, codec and more – explained simply, with an example for each.', date: '2026-11-27', minutes: 7, image: 'context-menu.webp', imageAlt: 'Right-click menu of a clip on the timeline' },
 ];
+
+/** Where the "Support Cutistic" buttons lead: the Patreon "Supporter" tier's payment page. Also set in src/utils/support.ts. */
+export const SUPPORT_URL = 'https://www.patreon.com/checkout/Cutistic?rid=30414157';
+/** One-time $3 support (a post sold on Patreon). Also in src/utils/support.ts. */
+export const SUPPORT_ONCE_URL = 'https://www.patreon.com/Cutistic/posts/support-cutistic-179563345';
 
 /** Pages listed in the sitemap (help articles, tool pages and blog posts are added separately). */
 export const SITE_PAGES: SitePage[] = [
