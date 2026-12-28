@@ -28,7 +28,10 @@ if (supportBtn && supportMenu) {
     supportMenu.hidden = !open;
     supportBtn.setAttribute('aria-expanded', String(open));
   };
-  supportBtn.addEventListener('click', () => setOpen(supportMenu.hidden));
+  supportBtn.addEventListener('click', () => {
+    if (supportMenu.hidden) window.gtag?.('event', 'support_menu_open', { place: 'site_header' });
+    setOpen(supportMenu.hidden);
+  });
   supportMenu.addEventListener('click', () => setOpen(false)); // a link was chosen
   document.addEventListener('click', (e) => {
     if (!supportMenu.hidden && !(e.target as Element).closest('.support-menu')) setOpen(false);
@@ -40,6 +43,12 @@ if (supportBtn && supportMenu) {
     }
   });
 }
+
+// Analytics: which Support link was chosen, and where (header menu or footer).
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-support-plan]');
+  if (a) window.gtag?.('event', 'support_click', { plan: a.dataset.supportPlan, place: a.dataset.supportPlace, transport_type: 'beacon' });
+});
 
 // Help sidebar on small screens: the "Help Center home" row toggles the topic list.
 const side = document.querySelector<HTMLElement>('.help-sidebar');

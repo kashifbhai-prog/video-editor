@@ -67,7 +67,7 @@ function ThemeToggle() {
 }
 
 export function TopBar() {
-  const support = useSupportMenu();
+  const support = useSupportMenu('editor_topbar');
   // Visible while an export runs in the background (dialog hidden).
   const exportProgress = useExportStore((st) => (st.status === 'running' ? (st.progress?.progress ?? 0) : null));
   const canUndo = useProjectStore(selectCanUndo);

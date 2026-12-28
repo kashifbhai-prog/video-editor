@@ -1,13 +1,14 @@
 import { useRef, useState, type MouseEvent } from 'react';
 import { Heart, HeartHandshake } from 'lucide-react';
 import { ContextMenu } from './ContextMenu';
-import { openSupportOncePage, openSupportPage } from '../../utils/support';
+import { track } from '../../services/analytics';
+import { openSupportOncePage, openSupportPage, type SupportPlace } from '../../utils/support';
 
 /**
  * The Support buttons open a small menu: support every month, or just once.
  * Put `toggle` and `onPointerDown` on the button; render `menu` next to it.
  */
-export function useSupportMenu() {
+export function useSupportMenu(place: SupportPlace) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   // Pressing the button while the menu is open also counts as an "outside" press: the
   // menu's capture listener closes it before the button's own handlers run. Remember that
@@ -28,6 +29,7 @@ export function useSupportMenu() {
     const r = e.currentTarget.getBoundingClientRect();
     // Under the button, right-aligned with it (the menu is 230 px wide and kept on screen).
     setAt({ x: r.right - 230, y: r.bottom + 6 });
+    track('support_menu_open', { place });
   };
   const menu = at ? (
     <ContextMenu
@@ -36,8 +38,8 @@ export function useSupportMenu() {
       label="Support Cutistic"
       onClose={close}
       items={[
-        { id: 'monthly', label: 'Support $3 / month', icon: Heart, onSelect: openSupportPage },
-        { id: 'once', label: 'One-time $3', icon: HeartHandshake, onSelect: openSupportOncePage },
+        { id: 'monthly', label: 'Support $3 / month', icon: Heart, onSelect: () => openSupportPage(place) },
+        { id: 'once', label: 'One-time $3', icon: HeartHandshake, onSelect: () => openSupportOncePage(place) },
       ]}
     />
   ) : null;

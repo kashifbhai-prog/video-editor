@@ -471,8 +471,8 @@ function MoreSheet() {
       <MoreRow icon={MessageSquareText} label="Send feedback" onClick={then(() => openDialog('feedback'))} />
       <MoreRow icon={Settings} label="Settings" onClick={then(() => openDialog('settings'))} />
       <MoreRow icon={CircleHelp} label="Help Center" onClick={() => window.open('/help/', '_blank', 'noopener')} />
-      <MoreRow icon={Heart} label="Support Cutistic ($3/month)" onClick={openSupportPage} />
-      <MoreRow icon={Heart} label="One-time support ($3)" onClick={openSupportOncePage} />
+      <MoreRow icon={Heart} label="Support Cutistic ($3/month)" onClick={() => openSupportPage('mobile_more')} />
+      <MoreRow icon={Heart} label="One-time support ($3)" onClick={() => openSupportOncePage('mobile_more')} />
       <MoreRow icon={Monitor} label="Use the desktop layout" onClick={() => switchLayout('desktop')} />
     </div>
   );
