@@ -75,8 +75,8 @@ function header(nav: string): string {
       <div class="support-menu">
         <button type="button" class="btn btn-sm btn-support" aria-label="Support Cutistic on Patreon" title="Support Cutistic on Patreon" aria-haspopup="menu" aria-expanded="false" data-support-toggle>${ICON.heart}<span class="support-label">Support</span></button>
         <div class="support-dropdown" role="menu" aria-label="Support Cutistic" hidden>
-          <a role="menuitem" href="${SUPPORT_URL}" target="_blank" rel="noopener">${ICON.heart}<span><strong>Support $3 / month</strong><small>Become a Supporter on Patreon</small></span></a>
-          <a role="menuitem" href="${SUPPORT_ONCE_URL}" target="_blank" rel="noopener">${ICON.heart}<span><strong>One-time $3</strong><small>Support once, no membership</small></span></a>
+          <a role="menuitem" href="${SUPPORT_URL}" target="_blank" rel="noopener" data-support-plan="monthly" data-support-place="site_header">${ICON.heart}<span><strong>Support $3 / month</strong><small>Become a Supporter on Patreon</small></span></a>
+          <a role="menuitem" href="${SUPPORT_ONCE_URL}" target="_blank" rel="noopener" data-support-plan="one_time" data-support-place="site_header">${ICON.heart}<span><strong>One-time $3</strong><small>Support once, no membership</small></span></a>
         </div>
       </div>
       <a href="/editor/" class="btn btn-primary btn-sm">Open editor ${ICON.arrow}</a>
@@ -123,8 +123,8 @@ function footer(): string {
       <a href="/privacy/">Privacy Policy</a>
       <a href="/terms/">Terms of Use</a>
       <a href="/licenses/">Open-source licenses</a>
-      <a href="${SUPPORT_URL}" target="_blank" rel="noopener" class="footer-support">${ICON.heart} Support Cutistic ($3/month)</a>
-      <a href="${SUPPORT_ONCE_URL}" target="_blank" rel="noopener" class="footer-support">${ICON.heart} One-time support ($3)</a>
+      <a href="${SUPPORT_URL}" target="_blank" rel="noopener" class="footer-support" data-support-plan="monthly" data-support-place="site_footer">${ICON.heart} Support Cutistic ($3/month)</a>
+      <a href="${SUPPORT_ONCE_URL}" target="_blank" rel="noopener" class="footer-support" data-support-plan="one_time" data-support-place="site_footer">${ICON.heart} One-time support ($3)</a>
       <button type="button" class="link-button" data-cookie-settings hidden>Cookie settings</button>
     </div>
   </div>

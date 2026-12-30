@@ -81,12 +81,12 @@ function SupportThanks({ audio, onClose }: { audio: boolean; onClose: () => void
         <div className={cn('mt-1 flex w-full gap-2', short ? 'flex-row' : 'flex-col')}>
           <Button
             data-testid="thanks-support"
-            onClick={go(openSupportPage)}
+            onClick={go(() => openSupportPage('after_download'))}
             className={cn('w-full justify-center border-[#f472b6]/50! bg-[#f472b6]/20! font-semibold text-fg! hover:bg-[#f472b6]/30!', btn)}
           >
             <Heart size={phone ? 16 : 14} className="fill-current text-[#f472b6]" /> Support $3 / month
           </Button>
-          <Button data-testid="thanks-support-once" onClick={go(openSupportOncePage)} className={cn('w-full justify-center', btn)}>
+          <Button data-testid="thanks-support-once" onClick={go(() => openSupportOncePage('after_download'))} className={cn('w-full justify-center', btn)}>
             <Heart size={phone ? 16 : 14} className="text-[#f472b6]" /> One-time $3
           </Button>
         </div>

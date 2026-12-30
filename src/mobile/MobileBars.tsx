@@ -102,7 +102,7 @@ export function UndoButton() {
 
 /** Heart: a menu to support Cutistic on Patreon, monthly or once (opens in a new tab). */
 export function SupportButton({ compact }: { compact?: boolean }) {
-  const support = useSupportMenu();
+  const support = useSupportMenu(compact ? 'mobile_landscape' : 'mobile_header');
   return (
     <>
     <button
