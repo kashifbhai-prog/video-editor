@@ -42,7 +42,7 @@ export interface SitePage {
  * Each lives at /<slug>/ (a folder with index.html, data-nav="tool"). They are linked from the
  * footer and from each other ({{moreTools}}), and listed in the sitemap.
  */
-export const TOOL_GROUPS = ['AI tools', 'Audio', 'Editing'] as const;
+export const TOOL_GROUPS = ['AI tools', 'Audio', 'Editing', 'Compare'] as const;
 
 export interface ToolPage {
   slug: string;
@@ -68,6 +68,15 @@ export const TOOL_PAGES: ToolPage[] = [
   { slug: 'youtube-thumbnail-maker', group: 'Editing', title: 'YouTube thumbnail maker', summary: 'Pick the best frame of your video, add a bold title and save a 1280 × 720 thumbnail.' },
   { slug: 'trim-video', group: 'Editing', title: 'Trim, cut and join videos', summary: 'Cut the start and end, remove mistakes from the middle and join several clips into one MP4.' },
   { slug: 'change-video-speed', group: 'Editing', title: 'Change video speed / reverse', summary: 'Slow motion, fast forward from 0.25× to 4× with natural-sounding voice – or play it backwards.' },
+  { slug: 'add-text-to-video', group: 'Editing', title: 'Add text to video', summary: 'Titles, lower thirds and animated text in 12 fonts – with proper Urdu and Arabic lettering.' },
+  { slug: 'crop-video', group: 'Editing', title: 'Crop video', summary: 'Cut away the edges or change the shape to 9:16, 1:1, 4:5 or 16:9 for any platform.' },
+  { slug: 'rotate-video', group: 'Editing', title: 'Rotate or flip video', summary: 'Turn a sideways phone video by 90° or 180°, straighten a tilt or mirror it.' },
+  { slug: 'video-color-correction', group: 'Editing', title: 'Video filters & colour correction', summary: 'Brighten, fix the white balance and add one of 11 filters – with a real-time preview.' },
+  { slug: 'picture-in-picture-video', group: 'Editing', title: 'Picture-in-picture video', summary: 'Put your face in the corner of a tutorial, a reaction or a game – unlimited layers.' },
+  { slug: 'add-music-to-video', group: 'Audio', title: 'Add music to video', summary: 'Background music with fades – and it dips automatically whenever someone speaks.' },
+  { slug: 'add-voice-over-to-video', group: 'Audio', title: 'Add voice-over to video', summary: 'Record narration while the video plays, clean up the sound and keep music under it.' },
+  { slug: 'free-capcut-alternative', group: 'Compare', footer: true, title: 'Free CapCut alternative', summary: 'No account, no watermark, no Pro plan – an honest look at what each editor does better.' },
+  { slug: 'cutistic-vs-openshot', group: 'Compare', title: 'Cutistic vs OpenShot', summary: 'A browser editor with AI tools or an open-source desktop app? Both free – compared.' },
 ];
 
 /**

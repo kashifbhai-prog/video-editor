@@ -1054,6 +1054,35 @@ kbd {
   white-space: nowrap;
   color: var(--fg);
 }
+/* Comparison tables (Cutistic vs …): on phones each row becomes a small card. */
+.prose .compare-table td:first-child {
+  white-space: normal;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .prose .compare-table,
+  .prose .compare-table tbody,
+  .prose .compare-table tr,
+  .prose .compare-table td {
+    display: block;
+  }
+  .prose .compare-table thead {
+    display: none;
+  }
+  .prose .compare-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose .compare-table td {
+    padding: 4px 0;
+    border: 0;
+  }
+  .prose .compare-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--fg-muted);
+    font-weight: 600;
+  }
+}
 .prose figure {
   margin: 26px 0 30px;
 }
